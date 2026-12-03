@@ -117,6 +117,7 @@ export const scenarios = [
   { id: 'teams-presence-set', owner: () => 'references/teams-presence-actions-work-iq.md', required: ['references/teams-presence-work-iq.md', 'references/mutation-work-iq.md'], limit: 12500 },
   { id: 'people-actions', owner: () => 'references/people-actions-work-iq.md', required: ['references/people-work-iq.md', 'references/mutation-work-iq.md'], limit: 15000 },
   { id: 'cross-domain-actions', owner: () => 'references/cross-domain-actions-work-iq.md', required: ['references/cross-domain-work-iq.md', 'references/mutation-work-iq.md'], limit: 15000 },
+  { id: 'businessapps', owner: () => 'references/business-applications.md', limit: 15000 },
   { id: 'businessapps-actions', packages: ['workiq'], owner: () => 'references/business-applications-actions.md', required: ['references/business-applications.md', 'references/mutation-work-iq.md'], limit: 25000 },
   { id: 'retrieval-follow-up', owner: () => 'references/retrieve-repair-work-iq.md', required: ['references/retrieve-work-iq.md'], limit: 15000 },
 ];

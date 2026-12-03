@@ -48,9 +48,9 @@ unsupported variants after a rejection.
 
 1. Batch independent exact reads only within one provider. For Graph reads, use
    at most **50 URLs per `entityUrls` call**; split larger sets into chunks of
-   50 or fewer, or a lower connected-contract limit. Mixed-provider batches fall
-   back to the legacy Graph pipeline, not cross-provider aggregation. Do not probe
-   larger batches. Check each URL's **individual result status** and payload;
+   50 or fewer, or a lower connected-contract limit. Do not assume mixed-provider
+   batching is supported by the connected service. Do not probe larger batches.
+   Check each URL's **individual result status** and payload;
    outer success/error does not establish each outcome. Retain successful results.
 2. An `@odata.nextLink` means a partial collection. Follow returned continuations
    when needed for the requested completeness, identity disambiguation, or
