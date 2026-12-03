@@ -10,8 +10,9 @@ that objective, preserving successes; it is not a new allowance per query.
 ## Classify effects before recovery
 
 Classify the operation by its documented effects, not the tool name or HTTP verb.
-`do_action` can perform read-only `getSchedule`, `/search/query`, or Business
-Applications discovery. Persisting a draft, changing read state or presence,
+`do_action` can perform read-only `getSchedule`, `/search/query`, or supported
+Business Applications SQL queries. Business Applications discovery uses
+`search_paths`, not `do_action`. Persisting a draft, changing read state or presence,
 creating an upload session, and sending, updating, or deleting are mutations.
 If effects are unknown, inspect the live contract before execution.
 

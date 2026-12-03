@@ -137,20 +137,40 @@ test('plugin description retains workload and action discovery', () => {
     assert.match(description, new RegExp(`\\b${term}s?\\b`, 'i'), `Missing capability: ${term}`);
   }
 });
-test('Business Applications uses its actual discovery action, with read-only classification and denial stops', () => {
-  const business = read('references/business-applications.md');
-  assert.match(business, /read-only discovery\s+action `do_action` `\/businessapps\/me`/);
-  assert.match(business, /"actionUrl":"\/businessapps\/me","jsonBody":\{"query":/);
-  assert.match(business, /explicit environment listing, use `fetch`\s+`\/businessapps\/environments\/`/);
-  assert.match(business, /search_paths` is another\s+discovery option, not a fallback after denial/);
-  assert.match(business, /Take every environment, app, table, record, skill, API and operation identifier\s+from returned paths/);
+test('Business Applications discovery, inventory and generic effect guidance agree', () => {
+  const business = plain(read('references/business-applications.md'));
+  assert.match(business, /one focused read-only search_paths call/);
+  assert.match(business, /List Dataverse environments or resolve a named environment \| fetch \/businessapps\/environments\//);
+  assert.match(business, /Use returned \/businessapps\/ paths for Business Applications entity operations/);
+  assert.match(business, /Reuse known exact paths for the requested resource and environment/);
+  assert.match(business, /For unknown identifiers, use discovery or inventory results; never guess an environment, app, table, record, skill, API or operation name/);
   assert.match(business, /Explicit access, privilege or policy denial stops/);
-  assert.match(business, /Environment SQL queries use do_action, not call_function/);
-  const actions = read('references/business-applications-actions.md');
-  assert.match(actions, /execute-work` only for an\s+explicitly delegated open-ended goal whose environment exposes that path/);
-  assert.match(actions, /reuse the returned sessionId\s+for continuation/);
-  assert.match(actions, /Delegating a goal does not authorize unapproved writes/);
-  assert.match(actions, /Never replay an\s+ambiguous write/);
+  assert.match(business, /Dataverse SQL queries use do_action, not call_function/);
+  for (const owner of ['do-action-work-iq.md', 'troubleshooting.md']) {
+    assert.match(plain(read(`references/${owner}`)),
+      /Business Applications discovery uses search_paths, not do_action/, owner);
+  }
+});
+test('removed Business Applications delegation and record-file recipes stay removed', () => {
+  const checkRemovedDiscovery = (text, file) =>
+    assert.doesNotMatch(text, /\/businessapps\/me\b/i, file);
+  for (const file of markdownFiles(directory)) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /execute-work/i, file);
+    checkRemovedDiscovery(text, file);
+  }
+  for (const regression of [
+    'For Business Applications discovery, call do_action on /businessapps/me.',
+    '{"actionUrl":"/businessapps/me"}',
+  ]) {
+    assert.throws(() => checkRemovedDiscovery(
+      `${read('references/do-action-work-iq.md')}\n${regression}`,
+      'references/do-action-work-iq.md'), assert.AssertionError);
+  }
+  for (const owner of ['business-applications.md', 'business-applications-actions.md']) {
+    assert.doesNotMatch(read(`references/${owner}`),
+      /files\/\{columnName\}\/(?:upload|download)|sessionId|session IDs|\/businessapps\/me|the old route/i, owner);
+  }
 });
 test('search_paths preserves the current query schema and scoped inventory', () => {
   const search = read('references/search-paths-work-iq.md');

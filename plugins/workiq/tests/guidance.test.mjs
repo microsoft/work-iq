@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadRoute, scenarioProblems } from '../../../tests/workiq-guidance/loading-contract.mjs';
+import { loadRoute, requiredLinks, scenarioProblems } from '../../../tests/workiq-guidance/loading-contract.mjs';
 
 const skill = new URL('../skills/workiq/', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, skill), 'utf8').replace(/\r\n/g, '\n');
@@ -76,12 +76,13 @@ test('Graph batch boundary, provider grouping and successful siblings are operat
     /For Graph reads, use at most 50 URLs per entityUrls call/,
     /split larger sets into chunks of 50 or fewer/,
     /or a lower connected-contract limit/,
-    /Mixed-provider batches fall back to the legacy Graph pipeline, not cross-provider aggregation/,
+    /Do not assume mixed-provider batching is supported by the connected service/,
     /Do not probe larger batches/,
     /individual result status/,
     /Retain successful results/,
   ];
   for (const rule of rules) assert.match(body, rule);
+  assert.doesNotMatch(body, /Mixed-provider batches fall back to the legacy Graph pipeline/);
   assert.doesNotMatch(body.replaceAll('50', '51'), rules[1]);
   assert.doesNotMatch(body.replace('only within', 'across'), rules[0]);
   assert.doesNotMatch(body.replace('Retain successful', 'Discard successful'), rules.at(-1));
@@ -109,8 +110,9 @@ test('attachment and delta contracts load only for their selected operations', (
 
 test('domain batching links remain conditional prerequisites', () => {
   for (const owner of ['calendar-base', 'files-identity', 'mail-read',
-    'sharepoint-library-metadata', 'teams-query-limits', 'teams-presence']) {
-    const file = owner === 'sharepoint-library-metadata' ? `${owner}.md` : `${owner}-work-iq.md`;
+    'sharepoint-library-metadata', 'teams-query-limits', 'teams-presence', 'business-applications']) {
+    const file = ['sharepoint-library-metadata', 'business-applications'].includes(owner)
+      ? `${owner}.md` : `${owner}-work-iq.md`;
     assert.match(read(`references/${file}`),
       /[Bb]efore batching[\s\S]{0,140}\(fetch-work-iq\.md#batches-paging-and-host-caps\)/, file);
   }
@@ -152,4 +154,101 @@ test('metadata coverage and whole-table deletion retain their safeguards', () =>
   const actions = plain(read('references/business-applications-actions.md'));
   assert.match(actions, /Delete a table \| delete_entity on the exact discovered table path/);
   assert.match(actions, /only when supported and the user confirmed deletion of the whole table, not a record/);
+});
+
+test('Business Applications reads stay independent of mutation and retrieval prerequisites', () => {
+  const reads = load('businessapps');
+  for (const file of ['references/business-applications-actions.md', 'references/mutation-work-iq.md',
+    'references/retrieve-work-iq.md', 'references/ask-work-iq.md']) {
+    assert.ok(!reads.files.includes(file), file);
+  }
+  const scenario = { id: 'businessapps-actions', owner: () => 'references/business-applications-actions.md',
+    required: ['references/business-applications.md', 'references/mutation-work-iq.md'], limit: 25000 };
+  assert.deepEqual(scenarioProblems('workiq', scenario, load(scenario.id)), []);
+  const actionFile = scenario.owner();
+  assert.deepEqual(requiredLinks(actionFile, read(actionFile)), scenario.required);
+  const missing = load(scenario.id, {
+    read: file => read(file).replace('- [Mutation prerequisites](mutation-work-iq.md)', ''),
+  });
+  assert.ok(scenarioProblems('workiq', scenario, missing)
+    .some(error => error.includes('required owner/prerequisite')));
+  assert.match(plain(read('references/business-applications.md')),
+    /do not rediscover a known target or use retrieve\/ask as an entity-tool preflight/);
+});
+
+test('Business Applications scopes successful no-match repair separately from failures', () => {
+  const business = plain(read('references/business-applications.md'));
+  for (const rule of [
+    /unresolved named Dataverse environment, fetch the environment inventory/,
+    /require an exact friendly-name or ID match; clarify ambiguous matches/,
+    /If none matches, report no accessible matching environment and stop/,
+    /Do not search unscoped, choose a similar\/default environment/,
+    /For a successful no-match, do not repeat broad discovery/,
+    /exact target Dataverse environment is already resolved and the missing resource is a table/,
+    /inspect its supported tables collection for an exact match, following supported paging when needed/,
+    /Do not enumerate other environments/,
+    /Otherwise report the scoped miss and stop/,
+    /An error is not a successful no-match/,
+    /timeout warnings also mean incomplete discovery/,
+    /never use inventory as recovery from an access or policy denial/,
+    /Read \[recovery\]\(troubleshooting.md\) before any permitted retry/,
+  ]) assert.match(business, rule);
+});
+
+test('Business Applications preserves efficient reads and operation-specific input contracts', () => {
+  const business = plain(read('references/business-applications.md'));
+  const actions = plain(read('references/business-applications-actions.md'));
+  for (const rule of [
+    /Prefer the concrete table path over listing all tables/,
+    /do not automatically repeat it with get_schema/,
+    /Use get_schema for an explicit schema request or a missing operation contract/,
+    /List\/read an environment business skill \| fetch \/businessapps\/environments\/\{environmentId\}\/skills or its returned skill path/,
+    /A skill path returned by inventory needs no additional search/,
+    /Business skills are not Copilot\/A2A agents/,
+    /If its inputSchema is not already returned, get_schema on the exact query path with operationType: "action"/,
+    /Select needed columns, filter early and bound rows or aggregate server-side/,
+    /query each confirmed environment separately and correlate returned keys locally/,
+    /App operations omit \/records\//,
+    /Missing fields, failed reads and empty results differ/,
+  ]) assert.match(business, rule);
+  for (const rule of [
+    /operationType: "action" on the exact operation path unless its inputSchema was already returned/,
+    /complete user-supplied path does not establish body keys/,
+    /If the user has not approved the effect, remain on discovery and reads/,
+    /Do not send a write just to let the server reject it/,
+    /require an exact capability match in the requested environment/,
+    /Record-level access is not customization permission/,
+    /Report a locked or managed restriction only when the actual diagnostic establishes it/,
+  ]) assert.match(actions, rule);
+  const loadedActions = plain(Object.values(load('businessapps-actions').contents).join('\n'));
+  for (const rule of [
+    /Never replay an ambiguous write/,
+    /Execute the confirmed action once and inspect nested and operation-specific results/,
+    /202 means accepted\/pending/,
+    /Explicit denial stops without tool\/path\/strategy\/plugin bypass/,
+  ]) assert.match(loadedActions, rule);
+});
+
+test('Business Applications keeps mixed evidence and app-specific query boundaries', () => {
+  const business = plain(read('references/business-applications.md'));
+  for (const rule of [
+    /Retain relevant results from other workloads for mixed requests/,
+    /Keep Graph and Business Applications in separate fetch calls/,
+    /No matching path does not mean Business Applications is disabled/,
+    /Find an unknown resource or a skill for a task \| search_paths/,
+    /Query Dataverse data \| do_action on the supported \/businessapps\/environments\/\{environmentId\}\/query path/,
+    /Other business workloads use their advertised query operations, not this Dataverse SQL recipe/,
+    /For an app-specific request, prefer its advertised operations/,
+    /A listed app table does not establish record access/,
+    /If record operations are absent, follow the app's returned guidance/,
+    /do not substitute environment table access or SQL to bypass that limitation/,
+  ]) assert.match(business, rule);
+});
+
+test('unrelated workload routes do not load Business Applications guidance', () => {
+  for (const route of ['semantic-context', 'retrieval-follow-up', 'delegation',
+    'mail-read', 'mail-actions', 'calendar-read', 'calendar-actions', 'teams-read',
+    'teams-actions', 'files-download', 'files-actions', 'planner-read', 'planner-actions']) {
+    assert.ok(!load(route).files.some(file => file.includes('business-applications')), route);
+  }
 });

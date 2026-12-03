@@ -2,8 +2,10 @@
 
 Invoke a named WorkIQ action. An action can read, mutate, or create a resource;
 POST and the tool name alone do not establish its effects. Read-only free/busy,
-structured search, and Business Applications discovery do not require mutation
+structured search, and supported read-only Business Applications SQL queries do not require mutation
 confirmation just because they use this tool.
+Business Applications discovery uses `search_paths`, not `do_action`; follow
+[Business Applications](business-applications.md) for discovery and query contracts.
 
 ## Parameters
 

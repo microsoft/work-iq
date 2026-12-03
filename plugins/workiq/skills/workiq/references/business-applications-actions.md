@@ -7,10 +7,14 @@
 
 ## Prepare and confirm
 
-Discover the exact environment, target and operation before acting. A successful
+Resolve the exact environment, target and operation before acting; reuse known
+paths instead of repeating discovery. A successful
 record read does not establish customization or write privilege. Inspect the
 matching create/update/action schema for an unfamiliar body; it describes that
 operation's inputs, not another resource's fields.
+For app operations, Custom APIs and in-app MCP tools, use get_schema with
+`operationType: "action"` on the exact operation path unless its inputSchema was
+already returned. Even a complete user-supplied path does not establish body keys.
 
 If the user has not approved the effect, remain on discovery and reads. Do not
 send a write just to let the server reject it. Prepare the exact target, changes
@@ -29,30 +33,17 @@ Use only paths and payload fields confirmed by discovery and the live schema:
 | Create/update/delete a business skill | Matching entity tool on the discovered skills collection or concrete skill path |
 | App operation | do_action on the exact returned app-scoped operation; use prepare_* then submit_* only when exposed |
 | Custom API or in-app MCP operation | do_action on the discovered concrete API/tool path with schema-defined inputs |
-| Upload a record file | do_action on the discovered `.../records/{recordId}/files/{columnName}/upload` path |
 
-Business record-file upload is separate from unreleased Graph upload_blob.
-Do not generalize it to OneDrive, SharePoint or mail. If its arguments or effect
-are unknown, establish the contract before calling; do not guess byte wrappers.
-
-## Named capabilities and delegated goals
+## Named capabilities and customization
 
 For a requested named skill, operation or Custom API, require an exact capability
-match. Fetch its returned definition when needed. If absent, say so and stop;
-do not substitute a similar capability or execute-work.
+match in the requested environment. Fetch its returned definition when needed.
+If absent from the searched scope, say so and stop; do not substitute a similar
+capability, invent a result, or delegate an open-ended goal as a workaround.
+Offer discovered alternatives only as choices, not automatic replacements.
 
-Use `/businessapps/environments/{environmentId}/execute-work` only for an
-explicitly delegated open-ended goal whose environment exposes that path.
-Send the user's authorized goal in instruction and reuse the returned sessionId
-for continuation. Delegating a goal does not authorize unapproved writes.
-Prefer the direct discovered operation when it already satisfies the request.
-
-## Completion and failure
-
-Execute the approved operation once. Report the actual final, pending, partial
-or unknown result; draft creation is not sending. Preserve session IDs for an
-ongoing delegated workflow and respect any further confirmation request.
-
-Missing privilege, access or policy denial is terminal. Do not write a different
-record, table, view, skill or app artifact as a workaround. Never replay an
-ambiguous write or claim completion from discovery or preparation.
+For customization, confirm the requested table/schema change and the supported
+operation. Record-level access is not customization permission. A saved view,
+record update or different app artifact is not a substitute for an unavailable
+schema change. Report a locked or managed restriction only when the actual
+diagnostic establishes it; do not infer it from a generic error.
