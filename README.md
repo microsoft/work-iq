@@ -1,10 +1,8 @@
 # Microsoft Work IQ — Plugin Marketplace
 
-> The official Microsoft Work IQ plugin collection for GitHub Copilot ✨
+> The official Microsoft Work IQ plugin collection for GitHub Copilot and other agents. ✨
 
-Extend the power of GitHub Copilot with Work IQ plugins — MCP servers, skills, and tools that connect AI assistants to your Microsoft 365 data.
-
-> ⚠️ **Public Preview:** Features and APIs may change.
+Extend the power of agents with Work IQ plugins — MCP server, skills, and tools that connect AI assistants to your Microsoft 365 data.
 
 To access Microsoft 365 tenant data, the WorkIQ CLI and MCP Server need to be consented to permissions that require administrative rights on the tenant. On first access, a consent dialog appears. If you are not an administrator, contact your tenant administrator to grant access.
 
@@ -15,8 +13,8 @@ For more information, see Microsoft's [User and Admin Consent Overview](https://
 ## 📋 Prerequisites
 
 The `workiq` plugin connects to a hosted MCP endpoint; it does not need a local
-Node.js runtime or launch an NPX server. Tenant consent and appropriate Microsoft
-365 licensing are still required.
+Node.js runtime or launch an NPX server. Tenant consent and tenant billing must
+be setup prior to using Work IQ.
 
 **Node.js 18+** is needed for the separate local WorkIQ CLI and CLI-backed
 productivity skills below. Optional WorkIQ Files CLI transfers require
