@@ -10,8 +10,9 @@ that objective, preserving successes; it is not a new allowance per query.
 ## Classify effects before recovery
 
 Classify the operation by its documented effects, not the tool name or HTTP verb.
-`do_action` can perform read-only `getSchedule`, `/search/query`, or Business
-Applications discovery. Persisting a draft, changing read state or presence,
+`do_action` can perform read-only `getSchedule`, `/search/query`, or supported
+Dataverse SQL. Business Applications discovery uses `search_paths`, not `do_action`.
+Persisting a draft, changing read state or presence,
 creating an upload session, and sending, updating, or deleting are mutations.
 If effects are unknown, inspect the live contract before execution.
 
@@ -32,6 +33,7 @@ not permission to execute.
 | Explicit authentication, consent, access, privilege, or policy denial | Stop the affected workflow. Report the actual diagnostic and its stated remediation. Do not retry through another tool, alias, agent, strategy, endpoint, or plugin. |
 | Generic `403 Forbidden` | Stop and report forbidden; the underlying cause is unspecified. Do not assert missing consent, tenant policy, or an administrator remedy without evidence. |
 | Generic `400 BadRequest` | Report the rejection. It is not proof of a URL, wrapper, field, or body defect. Inspect the actual diagnostic and applicable live schema before proposing a correction. |
+| `400 InefficientFilter` on a mail query | On message queries combining `$filter` and `$orderby`, list every `$orderby` property first in `$filter` in matching order (for example, `receivedDateTime` before `flag/flagStatus`), or omit `$orderby` when sorting locally with all required fields; retry only the failed query once. See [mail read](mail-read-work-iq.md#date-bounded-and-unread-acquisition). |
 | Definitive pre-execution validation rejection with a demonstrated defect | Correct that defect at most once when safe, supported, and still authorized. Do not turn this into payload/path probing or apply it to an ambiguous mutation result. A stricter endpoint no-retry rule still applies. |
 | Read-only transient failure, null response, transport error, or `429` | Honor the actual returned retry delay (`Retry-After` or explicit diagnostic), then allow at most one bounded retry of the failed read. Do not invent a delay or reset the budget with batching. If the wait cannot be honored, report the limitation rather than retrying early. |
 | Mutation `null`, empty unexpected response, timeout, transport failure, ambiguous `5xx`, or other uncertain result | **Do not replay.** These do not prove execution failed. Use a supported safe read to reconcile current state if one is known; otherwise report **outcome unknown**. Never invent a verification endpoint or switch to an equivalent mutation. |
@@ -72,7 +74,7 @@ Report a missing tool rather than repeatedly trying names or installing a plugin
 
 ## M365 Copilot agent/plugin lifecycle
 
-WorkIQ Preview handles workplace data, not agent/plugin scaffolding, validation,
+WorkIQ handles workplace data, not agent/plugin scaffolding, validation,
 packaging, deployment, publishing, or monitoring. For these lifecycle requests,
 read [WIQD handoff](wiqd.md) before acting. Check loaded skills and plugin
 availability, obtain explicit installation approval if missing, and hand off
@@ -88,6 +90,20 @@ once the `wiqd` skill is loaded. This is not a workaround for missing WorkIQ too
 - `stoppedReason: "error"` with zero hits is a failure, not a successful no-match.
   Empty success or a host cap alone is not a reason to broaden sources.
 - Explicit denials stop; do not use evidence repair to bypass them.
+- Empty `copilot` evidence for Connector content allows only the stricter
+  [Connector repair](connectors-work-iq.md#empty-retrieve-results): one rephrase,
+  then at most one disclosed targeted search in a named or clearly implied
+  system. Errors, timeouts, unavailable retrieval and denials do not qualify.
+
+## Connector sign-in
+
+A Connector may return a URL-mode elicitation or a sign-in URL when the host
+cannot show one. A sign-in request is not a denial: give the user the returned
+link and wait for them to finish. Only an explicit pre-execution sign-in
+challenge permits retrying after sign-in: retry the operation once.
+Never replay an ambiguous write. If sign-in fails or is declined, stop and report
+it; explicit access denials also stop. Follow [Connectors](connectors-work-iq.md)
+and the operation's confirmation requirements, not an automatic mutation retry.
 
 ## Entity URL or schema errors
 

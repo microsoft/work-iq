@@ -1,8 +1,8 @@
 # Calendar prerequisites and date boundaries
 
-Exact events, calendar windows, reminders, and free/busy use entity tools, not
-semantic retrieval preflights. Use [retrieval](retrieve-work-iq.md) for open-ended
-meeting evidence and [ask](ask-work-iq.md) only for intentional delegation.
+Exact events, calendar windows, reminders and free/busy use entity tools; use
+[retrieval](retrieve-work-iq.md) for open-ended evidence, [ask](ask-work-iq.md)
+only for intentional delegation.
 ## Shared prerequisites and provenance
 
 Before batching exact reads, read [batch mechanics](fetch-work-iq.md#batches-paging-and-host-caps).
@@ -17,8 +17,8 @@ occurrence versus series. A subject is not a unique event ID. Use a bounded
 date window or supplied exact ID, retain returned IDs without reconstruction or
 blind double encoding, and disambiguate repeated titles before any action.
 
-Resolve dates, timezone, and DST offsets at runtime. "Today" is the user's local
-day, "rest of workday" is now through their actual workday end, and "next 24
+Resolve dates, timezone, and DST offsets at runtime. "Today" is the local day
+unless a zone is named, "rest of workday" is now through their workday end, and "next 24
 hours" is a rolling 24-hour interval. These are not equivalent. Obtain real
 work hours from supplied or supported authoritative settings; never guess 9–5.
 Outside those hours or on a non-working day, do not turn "rest of workday" into

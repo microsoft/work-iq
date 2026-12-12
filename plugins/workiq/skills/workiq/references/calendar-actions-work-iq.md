@@ -64,7 +64,9 @@ replace the requested no-response variant.
   event and invitation effects; availability discovery is not permission to book.
 - **Operation/body:** `create_entity` on `/me/events` for the inherited personal
   calendar example below. Replace all placeholders with confirmed values; inspect
-  unfamiliar options or a different calendar's create schema before use.
+  unfamiliar options or a different calendar's create schema before use. This
+  body is known: no `get_schema` first, and report the returned event (including
+  `onlineMeeting.joinUrl`) without a read-back.
 
 ```json
 {

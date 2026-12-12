@@ -15,13 +15,19 @@
 
 For a read-only list, resolve the team/channel, then answer from the returned
 `displayName` and identity data. Do not add `$top` or select `email`/`userId`.
+For tags, read `/teams/{teamId}/tags` with no query string, match the exact full
+`displayName` (similar names are different tags), and report each tag's `id`,
+`displayName` and `memberCount` from that list.
 
 ## Members and mentions
 
-- For a membership write or an `@mention`, identify the person in the scoped
-  membership, then resolve their directory user ID through `/users/{exact-UPN}` or
+- To change a member's role or remove a member, use the membership `id` from the
+  scoped roster you already read; do not look the person up in `/users`.
+- To add a team, channel or chat member, resolve their directory user ID through
   the [exact directory-person contract](people-work-iq.md#exact-directory-person-lookup).
-  If it cannot be resolved safely, use plain-text addressing when acceptable or
-  stop and report the limitation.
+- For a tag member or `@mention`, match the person in the scoped roster and use
+  their directory `userId`, or resolve it through the exact directory-person
+  contract. If identity cannot be resolved, stop; plain-text addressing is an
+  alternative only for mentions.
 - Membership changes and tag changes use the
   [members actions route](teams-members-actions-work-iq.md).

@@ -1,13 +1,21 @@
 # Structured SharePoint document search
 
-Use this route for an explicitly requested structured document listing/search
-across sites, with the source, filters and output resolved. Ordinary content
-questions remain retrieve-first; do not replace workplace retrieval with broad
-Microsoft Search merely because a document is mentioned.
+## Required before use
 
-## Search request
+- [SharePoint native operations](sharepoint-work-iq.md)
 
-The inherited read-only `/search/query` action uses do_action:
+## Native discovery and content
+
+For SharePoint file discovery use `discover_sharepoint_lists` then `find_items`.
+For known-file passage questions use `semantic_search`; for summaries/comparisons
+read [native document text](sharepoint-document-text.md). Do not use generic
+retrieve or broad Microsoft Search as a substitute.
+
+## Explicit Microsoft Search contract
+
+Only an explicit request for Microsoft Search/Graph search uses this inherited
+read-only `/search/query` action via do_action; source, filters and output must
+be resolved. It is not a native-failure fallback:
 
 ```json
 {
@@ -25,9 +33,8 @@ The inherited read-only `/search/query` action uses do_action:
 ```
 
 Derive queryString from the user's scope using supported search syntax.
-For a known site's recent documents, the inherited recipe combines its exact
-path, IsDocument=true and lastModifiedTime>=YYYY-MM-DD. Request editor/date
-fields only when supported. The documented size maximum is 500; do not probe 501.
+For a site's recent documents, combine its exact path, IsDocument=true and
+lastModifiedTime>=YYYY-MM-DD only when supported. The size maximum is 500.
 This inherited shape is not new live validation or permission for broader sites.
 
 ## Identity and completeness
@@ -43,19 +50,13 @@ follow a known supported continuation contract or disclose partial coverage.
 Do not guess search-page offsets, infer missing fields, or claim no matches
 from failed or capped output.
 
-If a site display name is required but absent, a slug from a returned SharePoint
-webUrl can supply a candidate search term for a bounded
-`/sites?search={encodedSiteSlug}&$select=id,displayName,name,webUrl&$top=5` read.
-Verify the returned site URL against the source; a slug is not its display name
-or authoritative identity. Do not search for extra site metadata if not needed.
-
 ## Raw content
 
-Before downloading, read [binary handling](fetch-blob-work-iq.md). Resolve the
-returned drive/item identity and call fetch_blob
-`/drives/{driveId}/items/{itemId}/content`, not fetch on /content or /me/drive
-for a SharePoint file. Report only actual materialized content or the honest
-limit; pointer bytes may not contain the requested document body.
+Search never authorizes original-file access. Use native passages/structured
+text for content. Only an explicit original-file request permits native
+`getDownloadFileDetails` and a verified transfer under the native/binary rules,
+or the drive-item `fetch_blob` route in [SharePoint](sharepoint-work-iq.md)
+when the Files CLI is unavailable.
 
 Explicit denial stops without another endpoint, agent or strategy. Read
 [recovery](troubleshooting.md) before a permitted correction/retry.

@@ -12,6 +12,7 @@ or denial stops. Links elsewhere are conditional help, not mandatory bulk loads.
 | setup | Account, catalog or setup | [setup-work-iq.md](setup-work-iq.md) |
 | people | Directory, contacts or profile | [people-work-iq.md](people-work-iq.md) |
 | cross-domain | Exact multi-domain sequence | [cross-domain-work-iq.md](cross-domain-work-iq.md) |
+| connectors | Connected-system evidence, full records or confirmed writes | [Connectors](connectors-work-iq.md) |
 
 ## Tool mechanics
 
@@ -32,3 +33,9 @@ request, rather than loading every guide:
 
 Known recipes do not require redundant discovery. This index does not replace
 the domain leaf, required write confirmation, source limits or denial stops.
+
+Connector semantics use `copilot` retrieval, even inside one named system.
+Full records, field-filtered lists, counts and writes use `search_paths`,
+`get_schema`, then `call_function` reads or confirmed `do_action` writes.
+Connector operations have no known paths; the discovery exception above never
+skips their path and schema prerequisites.

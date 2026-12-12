@@ -25,7 +25,6 @@ Show bounded relevant candidates with actual IDs/parent locations when selection
 is needed, not a fabricated exact match.
 
 Resolve requested personal versus team/SharePoint scope before selecting a route.
-A personal-drive search cannot prove non-personal or all-source coverage.
 Use [site/library routes](sharepoint-sites-work-iq.md) for known sites and
 [structured search](sharepoint-search-work-iq.md) only for requested listings;
 unlocated content evidence stays retrieve-first. A site page is not a document
@@ -52,14 +51,7 @@ URL-encoded contents `Owner%27%27s%20plan`.
 Encode literal Unicode with UTF-8 URL encoding once. Escape OData literals
 before encoding; encoding an apostrophe alone does not escape an OData string.
 
-**Empty search, known parent:** an empty successful search for an exact item permits
-one bounded exact-parent lookup in the same authorized scope. For a known root
-item, the inherited example is `fetch` `/me/drive/root/children`; for another
-known parent, use its supported children path. Do not recursively enumerate the
-drive, search other stores, or use this repair after access/policy denial.
-If still absent, report "not found in searched scope," not globally nonexistent.
-Search-empty/direct-read success is an observation, not proof of index lag or
-permission failure. Before batching/continuation/cap handling, read
+Before batching/continuation/cap handling, read
 [fetch mechanics](fetch-work-iq.md#batches-paging-and-host-caps).
 
 Before URL-equivalence comparison, read

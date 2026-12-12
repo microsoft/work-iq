@@ -9,7 +9,7 @@ to a known documented route merely because the operation has a body.
 | Parameter | Type | Usage |
 | --- | --- | --- |
 | `path` | string | Supply the exact path of interest, server-relative. |
-| `operationType` | string | Supply `fetch`, `create`, `update`, or `action`, matching the operation. |
+| `operationType` | string | Match the operation: `fetch`, `create`, `update`, `action`, or `function` if advertised. |
 | `format` | string | Optional `jsonschema`, `typescript`, or `cddl`; catalog default is `cddl`. |
 | `agentId` | string | Only when advertised and an applicable exact agent ID is known; not an access-denial workaround. |
 
@@ -25,13 +25,22 @@ its input schema marks them nullable/optional; supply both. There is no advertis
 | Collection creation | `create` | `/me/messages` |
 | Existing entity update | `update` | `/me/messages/{id}` |
 | Named action | `action` | `/me/sendMail`, `/me/messages/{id}/createReply`, `/me/calendar/getSchedule` |
+| Provider function | `function` | Exact discovered path, e.g. `/sharepoint/get_structured_text`, only when advertised |
 
 There is no delete `operationType`: a delete has no request body, so don't call
 `get_schema` before `delete_entity`.
 
+Functions may require structured `jsonBody`; a body does not make them actions.
+Inspect the advertised operation, then use `call_function` or `do_action`.
 An action may be read-only or mutating. Its effects, not `action` or POST alone,
 determine confirmation and recovery requirements. Do not substitute a parent
 entity schema for an action body; their wrappers differ.
+
+Copilot Connector operations always require the schema for the exact path
+returned by [search_paths](search-paths-work-iq.md): `fetch` for a `call_function`
+read, `action` for a `do_action` write. Supply every required parameter.
+See [Connectors](connectors-work-iq.md); generic entity create/update/delete
+schemas are not Connector write contracts.
 
 ## Request schema vs response schema
 

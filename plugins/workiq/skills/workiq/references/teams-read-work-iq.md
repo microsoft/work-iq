@@ -14,10 +14,29 @@ For the General channel, fetch `/teams/{teamId}/primaryChannel` directly. For
 channels shared into a team, fetch `/teams/{teamId}/incomingChannels` once with no
 `$select`; an empty list means none.
 
-For "show my chats", the bounded happy path is `/me/chats?$expand=members`.
-Answer from returned topic, chatType and members; no enrichment after success.
-Do not select `email` or `userId` on conversationMember. A cap or unfollowed
-nextLink means partial coverage, not complete enumeration or absence.
+For a summary or catch-up of a named chat or channel, resolve it, read its
+messages (and needed replies) and synthesize locally; never `retrieve` or `ask`.
+
+For every team I can reach, including shared-channel-only teams, batch
+`/me?$select=id` with `/me/joinedTeams?$select=id,displayName` (never `$top`),
+then read `/users/{userId}/teamwork/associatedTeams` with no query string (the
+`/me/teamwork/...` form is denied). Teams only in `associatedTeams` are
+shared-channel-only. No `search_paths` first.
+
+To read a file someone shared in a named chat (before `fetch_blob`, read
+[binary download](fetch-blob-work-iq.md)): fetch `/chats/{chatId}/messages`
+with no query options (`$select` with `attachments` returns 500) and take that
+sender's `reference` attachment. Resolve it with `fetch`
+`/shares/{sharingId}/driveItem` (sharing ID: `u!` + base64url of the exact
+`contentUrl`, no `=` padding, `/`->`_`, `+`->`-`; compute it with a tool, never
+by hand), then `fetch_blob` `/drives/{driveId}/items/{itemId}/content` once and
+answer from its content without searching for other readers. A
+policy denial is final; if the bytes cannot be read, say so with its link.
+
+For "show my chats", fetch `/me/chats?$expand=members&$top=50` and follow each
+returned `@odata.nextLink` verbatim until none remains. Answer from the union of
+topic, chatType and members; no other enrichment. Do not select `email` or
+`userId` on conversationMember. A failed page means partial coverage.
 
 Channel-member listing resolves the team/channel then fetches exactly
 `/teams/{teamId}/channels/{channelId}/members`. Do not add `$top` or select
@@ -34,7 +53,7 @@ note it.
 
 To list a team's channels, fetch
 `/teams/{teamId}/channels?$select=id,displayName,membershipType` and answer from it.
-Never add `$top` to channel lists or `/tabs` reads; they return 400.
+Never add `$top` to channel lists or `/tabs` reads; they return 400. Message lists have separate query limits.
 
 For chat API inventory use `search_paths` with `{"query":"/chats"}`; for channel
 inventory use `{"query":"/teams/{team-id}/channels"}`; for message inventory

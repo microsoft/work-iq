@@ -46,12 +46,14 @@ creating a duplicate. Change a property with one update; never remove and re-add
 or delete and recreate, to change it. Writes that affect other people (archiving,
 removing members, deleting tags, tabs or files) act only on the exact resolved ID.
 
+Never `get_schema` before deletes or documented actions.
+
 ## Write outcomes
 
 | Response | Do | Do not |
 | --- | --- | --- |
-| 200/201 with a body | Report from the returned entity; use its `id` directly in the next call | Rediscover it or make a verification fetch, unless the route requires a read-back |
-| 202 Accepted (archive, unarchive, shared-channel create) | Say the request was accepted and finishes asynchronously | Claim completion unless a later read shows it |
+| 200/201 with a body | Report from the returned entity; use its `id` directly in the next call | Make an extra verification fetch unless the route requires one |
+| 202 Accepted (archive, unarchive, shared-channel create) | Report accepted/pending; continue only as the route directs | Claim completion unless a later read shows it |
 | 204 No Content | Treat as success and stop | Make a verification fetch |
 | 400 on a write body | Compare with the documented body; correct only a demonstrated defect, once | Guess fields or probe schema variants |
 | 404 after selecting an item from a collection | Re-check the container and ID from the collection already read | Retry the item route repeatedly |

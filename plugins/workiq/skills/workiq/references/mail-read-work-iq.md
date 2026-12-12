@@ -53,6 +53,9 @@ requested coverage; before handling continuations/caps read
 [fetch mechanics](fetch-work-iq.md#batches-paging-and-host-caps). Empty success
 means no matches in this scope/window; missing fields/pages mean partial coverage.
 
+For `$filter` and `$orderby`, list `$orderby` fields first in `$filter`
+in the same order or omit `$orderby`.
+
 ## Actual attachments
 
 A body mentioning an attachment is not attachment evidence. Before selecting or

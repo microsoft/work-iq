@@ -7,6 +7,12 @@
 
 ## Available readers, not invented utilities
 
+For SharePoint source content, read [native document text](sharepoint-document-text.md)
+and use passages, structured text or portions, not a downloaded original.
+The readers below apply to other authorized sources, returned processed artifacts
+and verification of requested output. Missing native extraction does not authorize
+an original-file download.
+
 First establish the actual reader and supported format in this host. Use an
 available authorized Office/PDF or host reader, or a suitable supported local
 Python reader already present; do not assume a utility/package exists or install

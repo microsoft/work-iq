@@ -1,118 +1,111 @@
 # Teams typed targets
 
-Use entity tools for exact messages, listings and mutations. Team context uses
-`retrieve` with source-based strategy selection via
-[retrieval policy](retrieve-work-iq.md). Use [ask](ask-work-iq.md) only for
-intentional delegation, never synthesis or failed-lookup recovery.
+Exact messages/listings/mutations use entity tools; `ask` is explicit delegation.
+A lookup never authorizes posting or creation. Confirm target, recipients,
+content and effect before mutation; an exact, explicit instruction is that
+approval once its target resolves uniquely (do not ask again). Documented Teams paths/bodies are known
+contracts: call them directly, without `search_paths` or `get_schema` first.
+Never `get_schema` a path with concrete IDs. After a 200/201/204 write, report
+it without a read-back unless the route requires one.
 
-Establish the requested effect first; an action word in a lookup does not authorize
-posting or chat creation. Ambiguous effects remain read-only pending clarification.
-Confirm exact targets,
-recipients/content and effects before mutations. An absent user is not approval.
-Paths and bodies documented in the Teams routes are known contracts: call them
-directly, without `search_paths` or `get_schema` first. Use discovery only when no
-Teams route documents the operation, then at most one call of each.
 ## Chats, channels and typed identities
 
-| Surface | Meaning | Path root |
-| --- | --- | --- |
-| Chat | 1:1, group or meeting chat; flat messages, no replies endpoint | `/me/chats`, `/chats/{chatId}/messages` |
-| Channel | A channel inside a team; threaded replies | `/teams/{teamId}/channels/{channelId}/messages` |
+Chats are flat; channels have threaded `/messages/{messageId}/replies`. Never
+swap chat and channel IDs or invent chat `/replies`; quoted chat replies use
+[replyWithQuote](teams-message-actions-work-iq.md).
 
-Resolve ambiguous names by actual topic, participants and IDs, not by guessing
-which surface a name implies. Channel replies use
-`/teams/{teamId}/channels/{channelId}/messages/{messageId}/replies`; do not invent
-a chat replies endpoint. A chat reply posts a new message to the same flat chat;
-to quote or reply to a specific chat message, use `replyWithQuote` in
-[message actions](teams-message-actions-work-iq.md), never a new message.
-
-Directory user IDs, conversation-member IDs, chat/team/channel IDs and tenant IDs
-are distinct. Never use a semantic citation as mutation identity, infer a tenant
-from an email domain, or decode an opaque member ID to guess a directory ID.
-Missing required identity data blocks the action.
+Directory, membership, container and tenant IDs differ. Never use a semantic
+citation as mutation identity, infer tenants from domains or decode member IDs.
+Missing identity blocks the action.
 
 ## Finding exact targets
+
+Message by content in an unnamed chat/channel: use
+[teams-message-target](teams-message-target-work-iq.md); named ones use below.
+
+Filtered `/me/chats` lookups can return `@odata.nextLink` even when complete:
+stop when `@odata.count` equals the matches returned; otherwise follow it
+verbatim (never re-encode it).
 
 ### Channel
 
 1. Fetch exactly `/me/joinedTeams?$select=id,displayName`, never with `$top`,
    even in a batched `fetch`; match the exact team.
-2. Fetch `/teams/{teamId}/channels?$select=id,displayName` and match the exact channel.
+2. Fetch `/teams/{teamId}/channels?$filter=displayName%20eq%20%27{odataEscapedAndUrlEncodedChannelName}%27&$select=id,displayName`
+   and confirm the exact channel.
 
-Do not select a similar name. Never add `$top` to channel or message lists;
-they return 400. Exact lookups do not use semantic retrieval or `ask`.
+Unknown team: batch that channel filter per joined team and disambiguate
+team/channel pairs; missing pages mean partial coverage. Never select a similar
+name.
 
 ### Person: authorized 1:1 create-or-return
 
-For an authorized send or create workflow whose approval also covers possible
-chat creation, the oneOnOne create-or-return contract returns the existing chat
-for the pair or creates it if needed. It is a mutation, not a read-only lookup.
-Never use it to read/find messages, change read state or hide a chat, or add chat
-creation silently to an edit/reaction. For those, batch steps 1-2 in one `fetch`
-with `/me/chats?$filter=chatType%20eq%20%27oneOnOne%27&$expand=members&$top=50`,
-and select locally the chat whose expanded members include the counterpart's
-directory ID; those members also supply your member identity. Follow returned
-`@odata.nextLink` verbatim, up to 5 pages. If all pages are read without a match,
-report that no existing 1:1 chat was found; if a page fails or the limit is hit
-first, report the error or limit and the pages searched as partial. Never create
-a chat.
+Create-or-return reuses or creates the pair's oneOnOne chat; approval must cover
+creation. Never use it to read/find messages, change read state or hide a chat,
+or silently add creation to an edit/reaction.
+For full-name requests, fetch candidate chats directly without directory preflight:
+
+```text
+/me/chats?$filter=chatType%20eq%20%27oneOnOne%27%20and%20members/any(o:o/displayName%20eq%20%27{odataEscapedAndUrlEncodedFullName}%27)&$expand=members&$top=50
+```
+
+Confirm the counterpart from expanded members' `displayName` and `userId`;
+disambiguate duplicate names before selecting a chat. For an email/UPN request,
+use the exact directory-person contract below and match the returned `userId`.
+Never construct chat IDs from user IDs. Follow needed `@odata.nextLink`.
+If all pages are read without a match, report no existing 1:1 chat; if a page
+fails or the limit is hit first, report the error or limit and the pages searched
+as partial. Never create a chat.
 
 `members/any` filters work only on `displayName`; never filter members on
-`userId` or `email`. Member reads never `$select` `userId`, `email` or `tenantId`
-(returned but not selectable) and never add `$top`.
+`userId` or `email`. Member reads never select `userId`, `email` or `tenantId`
+and never add `$top`.
 
-1. Resolve `/me?$select=id` plus the directory counterpart in a batch when
-   independent. Before a directory lookup, read the
-   [exact directory-person contract](people-work-iq.md#exact-directory-person-lookup).
-2. Require exactly one user matching the supplied email/UPN or full display name.
-   Disambiguate duplicate names; a page bound is not proof of uniqueness. Do not
-   use `/me/people`: fuzzy contacts are not directory-user identities.
-3. For send/create only, after required confirmation call `create_entity` on
-   `/chats` with exactly the two returned directory IDs. Require a nonempty
-   returned chat ID and `chatType == "oneOnOne"`; do not create a group chat for
-   a single recipient.
+For authorized send/create only:
+
+1. Batch `/me?$select=id` with the counterpart per the
+   [exact directory-person contract](people-work-iq.md#exact-directory-person-lookup):
+   one exact email/UPN or full-name match; no fuzzy `/me/people`.
+2. `create_entity` `/chats` with the two directory IDs below. Require a nonempty
+   chat ID and `chatType == "oneOnOne"`.
 
 ```json
 {"chatType":"oneOnOne","members":[{"@odata.type":"#microsoft.graph.aadUserConversationMember","roles":["owner"],"user@odata.bind":"https://graph.microsoft.com/v1.0/users('{signedInUserId}')"},{"@odata.type":"#microsoft.graph.aadUserConversationMember","roles":["owner"],"user@odata.bind":"https://graph.microsoft.com/v1.0/users('{counterpartUserId}')"}]}
 ```
 
-These body binding URLs are not WorkIQ entity URL parameters.
-
 ### Group chat topic and signed-in member
 
 Batch `/me?$select=id` with
 `/me/chats?$filter=topic%20eq%20%27{odataEscapedAndUrlEncodedExactTopic}%27&$expand=members&$top=50`.
-Require the complete topic/participant match and disambiguate duplicates. Use the
-topic exactly as written (the filter is case-sensitive); do not retry other
-capitalizations. Follow
-supported `@odata.nextLink` for required coverage; never invent `$skip` or a cursor.
+Match topic (case preserved) and participants; disambiguate duplicates.
+For an explicitly partial or forgotten name, use
+`contains(topic,%27{odataEscapedAndUrlEncodedFragment}%27)` inside `$filter`,
+then resolve a candidate before acting. Find chats only with `$filter`, never
+`$search`.
 
-For hide/read/unread, use the expanded member whose `userId` equals the signed-in
-user ID. Reuse returned members; otherwise fetch exactly `/chats/{chatId}/members`
-with no query string, including no `$select`, `$expand` or `$top`.
-`userId` and `tenantId` are returned by that bare read but are not selectable
-`conversationMember` fields. Set `teamworkUserIdentity.id` to that member's
-`userId`, not its opaque `id` (often `MCMj...`), and retain the same member's
-returned `tenantId`. Missing mapping/tenant means stop, not schema guessing.
+For "chats I share with X", use
+`/me/chats?$filter=members/any(o:o/displayName%20eq%20%27{odataEscapedAndUrlEncodedFullName}%27)&$expand=members&$top=50`.
+Confirm X's directory `userId`; read `/members` when expanded members lack
+identity or full membership. Never invent `$skip` or cursors.
+
+For hide/read/unread, use the signed-in member's `userId` and `tenantId` (never
+its membership `id`) for `teamworkUserIdentity`. If the signed-in ID is not
+already known, read `/me?$select=id`; if the member is missing, fetch
+`/chats/{chatId}/members` (no query string). Missing mapping/tenant blocks the
+action.
 
 ### Message, marker and supplied URLs
 
-After exact chat/channel resolution, fetch:
+After exact resolution, fetch
+`/chats/{chatId}/messages?$select=id,createdDateTime,from,body` or
+`/teams/{teamId}/channels/{channelId}/messages?$select=id,createdDateTime,from,body`.
+Match complete text/markers locally before editing/reacting; use the returned ID.
+To react, remove a reaction or report reactions, read the messages with no
+`$select` so `reactions` is returned, and act on the matched message without
+reading it again first. Ordering never replaces exact matching. Page for
+requested completeness or disclose partial coverage.
 
-```text
-/chats/{chatId}/messages?$select=id,createdDateTime,from,body
-/teams/{teamId}/channels/{channelId}/messages?$select=id,createdDateTime,from,body
-```
-
-Match the complete message text before editing/reacting; use the returned ID.
-For an exact marker request, filter locally to that exact marker; do not add
-`$top` or `$orderby` or use semantic indexing as a substitute. Do not fetch
-replies unless requested. Continue supported paging for requested complete
-coverage or disclose partial results.
-
-For supplied exact message URLs, use supported batches of exact paths,
-then synthesize locally:
+For supplied message URLs, batch the exact
 `/teams/{teamId}/channels/{channelId}/messages/{messageId}` or
-`/chats/{chatId}/messages/{messageId}`. Do not swap surfaces, guess opaque IDs from
-an ambiguous browser link, or search broader history. Preserve each successful
-batch result and report unresolved targets under [recovery](troubleshooting.md).
+`/chats/{chatId}/messages/{messageId}` paths; no guessed IDs or broader history.
+Report unresolved targets under [recovery](troubleshooting.md).

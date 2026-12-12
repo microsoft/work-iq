@@ -11,7 +11,7 @@
 | Description, visibility, archived state | `fetch` | `/teams/{teamId}?$select=id,displayName,description,visibility,isArchived` |
 | What members may do (channels, apps, tabs, messages) | `fetch` | `/teams/{teamId}?$select=memberSettings,messagingSettings` (both groups in one fetch) |
 | Every channel with membership type | `fetch` | `/teams/{teamId}/allChannels?$select=id,displayName,membershipType` |
-| Organization-wide Teams settings | `fetch` | `/teamwork`, at most once; it needs admin consent, so on access denied say the setting needs a Teams admin and never guess a region |
+| Organization-wide Teams settings | `fetch` | `/teamwork` (no query string), at most once; never guess a region |
 
 Answer settings questions from the returned booleans
 (`memberSettings.allowCreateUpdateChannels`, `allowCreatePrivateChannels`,
@@ -29,15 +29,22 @@ returned `email`; an empty value means no address is provisioned.
   `/teams/{teamId}/members?$filter=roles/any(r:r eq 'owner')` once per team, and
   read channel members only for private or shared channels. Report a team that
   returns 403 or another 4xx as inaccessible and continue.
-- **Every team I can reach, including through shared channels:** fetch
-  `/me?$select=id` with `/me/joinedTeams?$select=id,displayName` (never `$top`), then
-  `/users/{id}/teamwork/associatedTeams` (the `/me/teamwork/...` form is denied).
-  Teams in `associatedTeams` but not `joinedTeams` are shared-channel-only access.
+- **Every team I can reach, including through shared channels:** batch
+  `/me?$select=id` with `/me/joinedTeams?$select=id,displayName` (never `$top`)
+  in one `fetch`, then read `/users/{userId}/teamwork/associatedTeams` (no query
+  string; the `/me/teamwork/...` form is denied). Teams in `associatedTeams` but
+  not `joinedTeams` are shared-channel-only
+  access. If `associatedTeams` is denied,
+  report that denial, answer from `joinedTeams` and say shared-channel-only teams
+  could not be checked.
 
 ## Work hours and location
 
-Fetch `/me/settings/workHoursAndLocations/recurrences` for working hours, days and
-default location; the base `/me/settings/workHoursAndLocations` does not list
-hours. Recurrences hold one weekly entry per workday with `start`/`end` in the
-user's time zone and `workLocationType` (`unspecified` means no default location).
+For working hours and location, batch `/me/mailboxSettings` (its `workingHours`
+gives days, start/end and time zone) with `/me/settings/workHoursAndLocations`
+in one `fetch`; add `/me/settings/workHoursAndLocations/recurrences` only when
+per-day locations are needed. Recurrences hold one weekly entry per workday with
+`start`/`end` in the user's time zone and `workLocationType` (`unspecified` means
+no default location). Report an empty object or missing field as "not returned"
+or "unspecified", never as "not configured".
 Changes use the [lifecycle actions route](teams-lifecycle-actions-work-iq.md).

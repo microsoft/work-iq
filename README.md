@@ -52,11 +52,12 @@ You: Find documents I worked on yesterday
 
 ## Migrating from workiq-preview
 
-Stable **3.0.0** replaces stable **2.0.2** with retrieve-first evidence gathering
+Stable **3.0.0** replaced stable **2.0.2** with retrieve-first evidence gathering
 and local synthesis, explicit Copilot/named-agent delegation, progressive
 guidance and exact entity operations. Retrieval availability remains
 tenant-dependent; installation does not enable it, and missing retrieval never
-silently falls back to `ask`. See the [stable plugin guide](plugins/workiq/README.md).
+silently falls back to `ask`. Stable **3.7.3** keeps this model; see the
+[changelog](plugins/workiq/CHANGELOG.md) and the [stable plugin guide](plugins/workiq/README.md).
 
 The public `workiq-preview` package is retired. Remove an existing installation
 before installing/updating stable, since older preview skills claim
@@ -189,7 +190,7 @@ workiq mcp
 
 | Plugin | Description |
 |--------|-------------|
-| [**workiq**](./plugins/workiq/) | **3.0.0:** Source-based retrieval and local synthesis, explicit delegation, and structured Microsoft 365 reads/writes. |
+| [**workiq**](./plugins/workiq/) | **3.7.3:** Native SharePoint reads, Copilot connector routing, source-based retrieval and local synthesis, explicit delegation, and structured Microsoft 365 reads/writes. |
 | [**microsoft-365-agents-toolkit**](./plugins/microsoft-365-agents-toolkit/) | Toolkit for building and evaluating M365 Copilot declarative agents — scaffolding, manifest authoring, capability configuration, and eval workflows. |
 | [**workiq-productivity**](./plugins/workiq-productivity/) | Read-only WorkIQ productivity insights — email triage, meeting costs, org charts, channel audits, and more. |
 

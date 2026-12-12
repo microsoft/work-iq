@@ -23,8 +23,8 @@ draft until the internal promotion merges and the exported source is rechecked.
 Both internal channels use numeric MAJOR.MINOR.PATCH: patch for compatible
 fixes, minor for compatible additions, major for breaking routing/behavior
 changes. Stable stays pinned between promotions; future promotions preserve
-the selected preview version. Stable 3.0.0 is the initial transition from the
-older preview version sequence. Record the source commit/version and review
+the selected preview version. Stable 3.0.0 was the initial transition from the
+older preview version sequence; stable 3.7.3 follows it. Record the source commit/version and review
 any public README/install-path adaptations separately from the package content.
 
 Update the stable entry in both public registries while preserving marketplace

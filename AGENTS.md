@@ -65,11 +65,12 @@ plugins/<plugin-name>/
 
 ### Available plugins
 
-- **workiq** — Stable 3.0.0, agent-host-neutral Microsoft 365 guidance (read + write). Bundles:
+- **workiq** — Stable 3.7.3, agent-host-neutral Microsoft 365 guidance (read + write). Bundles:
   - `workiq` skill — Source-based `retrieve` and local synthesis, `ask` only for requested Copilot/named-agent answers, and entity tools for exact reads and operations.
   - Hosted MCP server (`workiq`): discover exact names and schemas in the host catalog. Installing the plugin does not enable tenant-dependent retrieval; missing retrieval never silently falls back to `ask`.
+  - Supported SharePoint tasks, including URL-only requests, use native `/sharepoint/` functions and actions first; original files are downloaded only on explicit request. Copilot connector content uses `retrieve` with the `copilot` strategy; connector writes require discovered schemas and confirmed `do_action`. Office documents and Copilot Pages are a small preview not available to every tenant.
   - Progressive loading: read the domain index, owning leaf and its `Required before use` dependencies before the call. Load mutation safeguards before writes, recovery before repair/replay, and result-status safeguards before final claims.
-  - File objects and transfer client actions route to `references/workiq-files-cli.md`; Graph drive-content/mail-attachment bytes remain on `fetch_blob`. CLI installation and EULA acceptance are separate, with explicit permission for acceptance.
+  - File objects and transfer client actions route to `references/workiq-files-cli.md`; Graph drive-content/mail-attachment bytes remain on `fetch_blob`. CLI installation and EULA acceptance are separate, with explicit permission for acceptance. When the CLI cannot run, the bundled, Authenticode-signed PowerShell 7.2+ scripts in `skills/workiq/scripts/` are the only backup; refusals, denials and failed or uncertain transfers stop without fallback. Do not edit signed scripts in this repository.
   - Agent/plugin lifecycle requests route to `references/wiqd.md` and the external, experimental WIQD plugin. Installation requires approval and a restart; WIQD is not bundled.
   - Offline checks: `npm ci --prefix tests/workiq-guidance --ignore-scripts --no-audit --no-fund`, then `npm --prefix tests/workiq-guidance test` and `node --test plugins/workiq/tests/guidance.test.mjs` (Node 22+). No model or live M365 operations.
   - Observed trace validation requires nonblank package-hash provenance; authoritative state claims are compared by property presence, including falsey values.

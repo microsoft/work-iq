@@ -4,10 +4,17 @@ Use `ask` only for **intentional delegation**: the user explicitly requests
 Microsoft 365 Copilot's answer, asks a particular agent, or selects a delegated
 answer after a limitation is explained. Ordinary workplace questions, status,
 summaries, comparisons, and implementation context use [retrieve](retrieve-work-iq.md)
-with explicit Grounding by default and caller-owned synthesis.
+with explicit Grounding by default and caller-owned synthesis. Summaries, decisions
+or action items from a named Teams chat or channel are not delegation: read its
+messages per [Teams reads](teams-read-work-iq.md) and synthesize locally.
 
 `retrieve` with `strategy: "copilot"` is still evidence retrieval, not `ask`.
 An absent retrieval tool is not permission to silently substitute a delegated answer.
+
+Copilot can reason across Microsoft 365 and configured connected enterprise
+systems such as ServiceNow KB, Jira Cloud, Confluence or Slack. The user must still
+intentionally request Copilot's or a named agent's answer. For Connector questions,
+read [Connectors](connectors-work-iq.md) for query framing and source links.
 
 ## Parameters
 
@@ -54,6 +61,11 @@ User: "Ask Microsoft 365 Copilot what is blocking Project Aurora."
 User: "Ask Copilot to summarize the requirements in this SharePoint document."
 Use `question` and the actual supplied/returned URL in `fileUrls` if the live
 schema supports it. Do not expand a file-only request into a broad evidence search.
+
+User: "Ask Copilot what changed on the Contoso renewal this week, considering
+Salesforce updates and Slack conversations."
+Name those systems in `question` and request supporting source links; this is
+intentional delegation, not a reason to run retrieval first.
 
 User: "Ask the release-readiness agent whether Aurora is ready to ship."
 Discover that agent only if its exact ID is unknown, then pass the returned ID
