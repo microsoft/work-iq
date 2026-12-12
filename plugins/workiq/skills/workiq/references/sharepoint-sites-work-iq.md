@@ -1,75 +1,71 @@
 # SharePoint sites and libraries
 
-Use these entity routes when the user requests a site, library, drive metadata
-or a bounded file listing. For an unlocated content question, use the workplace
-retrieval route instead. Custom columns, filters and counts belong to
+## Required before use
+
+- [SharePoint native operations](sharepoint-work-iq.md)
+
+## Find or fetch a site
+
+Reuse an exact site already resolved for this task. For a known site ID or an
+explicit site URL, use the supported direct `fetch` route; use the actual
+server-relative site path from the URL, not a path guessed from a display name.
+For a site name, prefer `fetch` with
+`/sites?search=<encoded site name>&$select=id,displayName,webUrl` when supported.
+Match the returned display name, keep the exact returned ID and URL, and stop
+if the requested site fields are already present. If multiple results match,
+disambiguate with returned identity or ask the user to choose.
+
+If direct lookup is unavailable or inconclusive, use `find_site` only with
+existing authorized site context and any key the provider requires. Do not fetch
+the tenant root just to bootstrap a key or repeat discovery that adds no
+evidence. If supported lookup cannot identify the site, ask for its URL.
+Explicit denial stops lookup; do not try another route to bypass it.
+
+## Continue from the resolved site
+
+Reuse its ID for a supported entity read. For native library operations, obtain
+`siteKey` from the resolved URL only if the next operation requires it. Use
+`discover_sharepoint_lists` to identify a requested native library, then
+`list_items` with its actual folder and recursion options.
+Unknown files use `find_items`; content questions use
+[native document text](sharepoint-document-text.md). Columns and aggregates use
 [library metadata](sharepoint-library-metadata.md).
 
-## First accessible site
+## Entity routes for site and group metadata
 
-For an explicit "first accessible site" request, use:
+For a request to find an accessible site without a supplied name:
 
 ```json
 {"entityUrls":["/sites?search=*&$select=id,displayName,name,webUrl&$top=1"]}
 ```
 
-The parameter is search=, not $search=. The first result is first accessible,
-not first in the tenant. Retain its exact returned ID, then fetch
-`/sites/{siteId}/drive` or `/sites/{siteId}/lists` as requested.
-An empty unfiltered site response does not establish that no sites exist.
+Use search=, not $search=. First accessible is not first in the tenant; empty
+output does not prove no sites exist. Resolve a supplied Graph site using
+`/sites/{host}:/sites/{siteName}` and retain its returned composite id.
 
-## Supplied site URL
-
-Resolve a supplied site URL using the supported
-`/sites/{host}:/sites/{siteName}` shape. Retain the returned composite site ID;
-do not manufacture it from the site name. Resolve the requested list or drive,
-then use returned list/drive/item IDs. A library name is not an item ID.
-
-## Named group-backed team site
-
-Use this route when the requested site is known to be backed by a Microsoft 365
-group; do not assume every SharePoint site has a group. Escape apostrophes by
-doubling them, then URL-encode the exact supplied display name once.
+For a known group-backed site, escape apostrophes by doubling, then URL-encode
+the exact group name once. Do not assume every site has a group:
 
 ```json
 {"entityUrls":["/groups?$filter=displayName%20eq%20'{odataEscapedAndUrlEncodedSiteName}'&$select=id,displayName&$top=1"]}
 ```
 
-A bounded page is not proof of a unique name. Reuse an authoritative group ID,
-follow supported paging or ask for a distinguishing identifier if ambiguous.
-Do not strip words from the supplied name or choose a similar result.
-
-For site metadata, fetch:
-
-```json
-{"entityUrls":["/groups/{groupId}/drive?$select=id,webUrl,sharePointIds"]}
-```
-
-Return the group's actual displayName and returned sharePointIds.siteUrl.
-If siteUrl is missing, state the limitation; do not reconstruct it.
-
-For the Documents library root, use the inherited deployed shape:
+A bounded page does not prove a unique name. Disambiguate using authoritative
+identity; never strip words or choose a similar result. Fetch
+`/groups/{groupId}/drive?$select=id,webUrl,sharePointIds` for site metadata.
+Return actual displayName and sharePointIds.siteUrl; never reconstruct a missing URL.
+For the Documents root, use:
 
 ```json
 {"entityUrls":["/groups/{groupId}/drive?$expand=root"]}
 ```
 
-Do not append $select or nested-expand variants to this recipe. Copy the returned
-drive id and root.id, then list:
+Do not append $select or nested-expand variants. Copy drive id/root.id, then list:
 
 ```json
 {"entityUrls":["/drives/{driveId}/items/{rootId}/children?$select=id,name,webUrl,file,folder,parentReference&$top=5"]}
 ```
 
-Use actual returned names and webUrl values. Follow supported continuation for
-all/every requests or label the listing partial. Do not substitute list fields
-for a basic file listing; use the metadata route only when columns are requested.
-
-## Addressing and failure
-
-For known folders use `/drives/{driveId}/items/{folderId}/children`; for file
-metadata use `/drives/{driveId}/items/{itemId}`. Names never replace these IDs.
-Choose the supported shape before calling, not as a workaround after denial.
-Explicit denial stops; do not switch addressing, tools or search strategies.
-A clear validation rejection may permit one supported correction under
-[recovery](troubleshooting.md), never guessed path variants.
+Keep actual names/webUrl and follow supported continuation or label partial
+coverage. Names never replace ids. Explicit denial stops without another
+addressing mode/tool/strategy; read [recovery](troubleshooting.md) before retry.

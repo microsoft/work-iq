@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "workiq",
-  "version": "3.0.0",
+  "version": "3.7.3",
   "description": "Find and summarize Microsoft 365 work information, read exact records, and take confirmed actions across Outlook, Teams, OneDrive, SharePoint, and Planner.",
   "author": {
     "name": "Microsoft"
@@ -14,8 +14,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Work IQ",
-        "shortDescription": "Microsoft 365 work for agents",
-        "longDescription": "Bring your work context with Work IQ, a Microsoft-built plugin for organizations using AI agents. Ask questions and prepare for work using Outlook email and calendar events, Teams conversations, OneDrive and SharePoint files, and the people and organizational context you are permitted to access. Where enabled and supported, Work IQ can also connect business data from Power Apps and Dynamics 365 through Microsoft Dataverse, helping agents relate customer and operational records to the work happening across Microsoft 365. Catch up on a project, prepare for a meeting, find relevant documents, or summarize decisions and next steps across your work and business context. Rather than returning only raw items from one app, Work IQ assembles relevant, agent-ready context; this can reduce repeated retrieval calls and unnecessary data passed to an agent, helping it work more efficiently. Enterprise security and governance features include permission-aware access, Microsoft identity and administrator controls, and respect for applicable organizational policies. Access is scoped to the signed-in user's permissions; availability of data, actions, security controls and performance benefits depends on your organization's configuration and the plugin's enabled tools. Intended for commercial organizations and users authorized to use Work IQ; a Microsoft 365 commercial license, administrator enablement or consent, and usage-based billing setup may be required. This is not a consumer Outlook connector and does not guarantee access to every Microsoft product or the ability to create Office files. Review important outputs against their sources before acting.",
+        "shortDescription": "Bring your Microsoft 365 work context",
+        "longDescription": "**Work IQ is a Microsoft-built plugin that brings your organization's work context to AI agents.**\n\nUse permitted context from **Outlook, Teams, OneDrive, SharePoint, and your organization** to ask questions, prepare for meetings, catch up on projects, find documents, and summarize decisions or next steps.\n\nWhere enabled, Work IQ can also connect **Power Apps and Dynamics 365 data through Microsoft Dataverse**. Instead of returning raw items from individual apps, it assembles relevant, agent-ready context to help agents work more efficiently.\n\n**Built for commercial organizations**, Work IQ respects signed-in user permissions and applicable organizational policies. Availability depends on configuration and enabled tools. Microsoft 365 licensing, administrator enablement or consent, and usage-based billing may be required.",
         "developerName": "Microsoft Corporation",
         "category": "Productivity",
         "capabilities": ["Search", "Read", "Write"],
@@ -29,9 +29,9 @@
         "composerIcon": "./assets/icon.png",
         "defaultPrompt": [
           "Prepare me for my next meeting using my calendar, email, and Teams conversations.",
-           "What changed on my project this week across email, Teams, and files?",
-            "Finalize [RFP name]: fill blanks and address comments using recent [customer/project] discussions and files; resolve comments."
-          ]
+          "What changed on my project this week across email, Teams, and files?",
+          "Finalize [RFP name]: fill blanks and address comments using recent [customer/project] discussions and files; resolve comments."
+        ]
       },
       "review": {
         "test_cases": {
@@ -93,7 +93,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial OpenAI directory submission of the WorkIQ 3.0.0 skill and hosted MCP integration, including Microsoft 365 search, structured reads, and confirmation-based write workflows."
+        "release_notes": "In WorkIQ 3.7.3, the bundled PowerShell file-transfer backup scripts send requests only to the public WorkIQ service. WorkIQ 3.7.1 includes CLI-first file transfers with a bundled PowerShell backup and shared artifact authentication, Graph mail filter and sort ordering with InefficientFilter recovery, and corrected Business Applications guidance."
       }
     }
   }

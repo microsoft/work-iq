@@ -5,8 +5,10 @@
 Before batching presence reads, read
 [batch mechanics](fetch-work-iq.md#batches-paging-and-host-caps).
 
-Read `/me/presence` or `/users/{id}/presence` with `fetch`; batch several people
-in one `fetch`. For preferred presence, resolve and confirm the requested status
+Read `/me/presence` or `/users/{id}/presence` with `fetch` (no query string);
+batch several people in one `fetch`. Another person's location today is their
+presence `workLocation`. For preferred presence, resolve and confirm
+the requested status
 and duration, then call `do_action` `/me/presence/setUserPreferredPresence`
 directly, with no `get_schema` first:
 `{"availability":"{availability}","activity":"{activity}","expirationDuration":"{ISO8601Duration}"}`.
@@ -21,7 +23,7 @@ limitation rather than guessing.
 not an alternative after a failed preferred-presence write. No ambiguous replay
 or denial bypass; a supported current-state read need not prove causation.
 Preferred presence only shows while the user has an active Teams session (per
-Graph documentation), so an `Offline` read after a successful set is expected.
+Graph documentation): a 200 is the confirmation; do not read presence back.
 
 "Reset my status" or "back to automatic" means `do_action`
 `/me/presence/clearUserPreferredPresence` with `{}`; never set `Available` instead.
@@ -31,7 +33,7 @@ Omit `expiryDateTime` when no end time is given and do not add `@odata.type`;
 clear it by sending an empty `content`. Read presence without `$select`.
 
 Before channel delta, read [functions](call-function-work-iq.md).
-For explicit channel delta use `call_function`
+Channel delta: `call_function` directly, no discovery:
 `/teams/{teamId}/channels/{channelId}/messages/delta`. Preserve checkpoints,
 next/delta links and removals under [functions](call-function-work-iq.md).
 No checkpoint means initial sync, not changes since an arbitrary date. For

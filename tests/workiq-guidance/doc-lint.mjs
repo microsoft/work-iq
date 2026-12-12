@@ -144,7 +144,7 @@ export function exampleProblems(text, isRetrieveReference = false) {
 export const policies = [
   ['G07', 'references/retrieve-work-iq.md', /Unknown sources[^\n]*\| copilot directly, without a Grounding probe/i, 'unknown sources select Copilot directly'],
   ['G08', 'references/retrieve-work-iq.md', /Known indexed M365 content \| grounding/i, 'known indexed sources select Grounding'],
-  ['G25', 'SKILL.md', /Omit capabilities unless sources are specified/i, 'advertise omitted capability filters for unspecified sources'],
+  ['G25', 'SKILL.md', /Omit capabilities without specified sources/i, 'advertise omitted capability filters for unspecified sources'],
   ['G25', 'references/retrieve-work-iq.md', /Unspecified source families: omit capabilities/i, 'do not guess a source-family allow-list'],
   ['G25', 'references/retrieve-work-iq.md', /`query` is a single nonblank string, never an array/i, 'query must be a single nonblank string'],
   ['G11', 'references/retrieve-work-iq.md', /Dataverse and Power BI are unsupported roadmap\s+sources/i, 'unsupported sources must not be advertised'],

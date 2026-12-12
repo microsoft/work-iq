@@ -18,6 +18,8 @@ this illustrative field set; omit unsupported options, never invent values:
 }
 ```
 
+For Teams meetings add `location,isOnlineMeeting,onlineMeeting`.
+
 Read-only: follow pages for requested coverage and compare actual instants
 after timezone conversion; do not assume sorted results. `/me/calendarView`
 does not cover every shared/secondary calendar. Resolve each requested calendar's

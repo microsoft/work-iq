@@ -1,7 +1,7 @@
 {
   "name": "workiq",
   "displayName": "Work IQ",
-  "version": "3.0.0",
+  "version": "3.7.3",
   "description": "Bring your Microsoft 365 work context into Claude.",
   "author": {
     "name": "Microsoft Corporation"

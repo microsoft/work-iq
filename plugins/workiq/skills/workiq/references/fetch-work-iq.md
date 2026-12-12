@@ -27,9 +27,11 @@ for `/content` or `/$value` bytes, not JSON metadata envelopes.
 Apply the always-loaded [read/query contract](../SKILL.md#read-results-and-queries).
 Use `$select`, `$top`, `$filter`, `$orderby` and `$expand` only in supported
 combinations; do not stack search, filters and ordering by resource analogy.
-A page size is not a completeness or
-uniqueness guarantee. Endpoint-specific guidance overrides these defaults:
-several deployed Teams paths reject `$select`, `$top`, `$filter` or `$orderby`.
+`$top` is not universal: never send `$top` to `/me/joinedTeams`,
+`/teams/{teamId}/channels`, tabs, installed apps or `/users/{id}/teamwork/*`.
+Check the endpoint's limits before adding `$top`.
+A page size is not a completeness or uniqueness guarantee.
+Endpoint-specific guidance overrides these defaults.
 Follow the [Teams query limits](teams-query-limits-work-iq.md). Do not probe
 unsupported variants after a rejection.
 
@@ -48,9 +50,9 @@ unsupported variants after a rejection.
 
 1. Batch independent exact reads only within one provider. For Graph reads, use
    at most **50 URLs per `entityUrls` call**; split larger sets into chunks of
-   50 or fewer, or a lower connected-contract limit. Mixed-provider batches fall
-   back to the legacy Graph pipeline, not cross-provider aggregation. Do not probe
-   larger batches. Check each URL's **individual result status** and payload;
+   50 or fewer, or a lower connected-contract limit. Do not assume mixed-provider
+   batching is supported by the connected service. Do not probe larger batches.
+   Check each URL's **individual result status** and payload;
    outer success/error does not establish each outcome. Retain successful results.
 2. An `@odata.nextLink` means a partial collection. Follow returned continuations
    when needed for the requested completeness, identity disambiguation, or

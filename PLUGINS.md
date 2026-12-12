@@ -75,7 +75,7 @@ copilot plugin uninstall workiq-productivity
 
 | # | Plugin | Skills | Description |
 |---|--------|--------|-------------|
-| 1 | [**workiq**](#workiq) | 1 | Stable 3.0.0: source-based retrieval, local synthesis, explicit delegation and exact M365 operations |
+| 1 | [**workiq**](#workiq) | 1 | Stable 3.7.3: native SharePoint reads, Copilot connectors, source-based retrieval, local synthesis, explicit delegation and exact M365 operations |
 | 2 | [**microsoft-365-agents-toolkit**](#microsoft-365-agents-toolkit) | 4 | Toolkit for building M365 Copilot declarative agents |
 | 3 | [**workiq-productivity**](#workiq-productivity) | 10 | Read-only productivity insights across M365 |
 
@@ -87,9 +87,12 @@ before loading stable.
 
 ## workiq
 
-> Stable **3.0.0** provides agent-host-neutral, source-based `retrieve` guidance
-> with local synthesis. Use `ask` only for requested Copilot/named-agent answers;
-> use entity tools for exact Microsoft 365 reads, writes and downloads.
+> Stable **3.7.3** provides agent-host-neutral guidance: native SharePoint
+> passages and structured text for supported SharePoint tasks, Copilot connector
+> routing, and source-based `retrieve` with local synthesis for other evidence.
+> Use `ask` only for requested Copilot/named-agent answers; use entity tools for
+> exact Microsoft 365 reads, writes and downloads. See the
+> [changelog](./plugins/workiq/CHANGELOG.md).
 
 **Install:** `/plugin install workiq@work-iq`
 **Source:** [`plugins/workiq/`](./plugins/workiq/)
@@ -191,6 +194,36 @@ handoff, safety contracts and update instructions.
 "Audit inactive channels in the Engineering team"
 "Summarize activity across my Teams channels"
 ```
+
+---
+
+## Installation by host
+
+### GitHub Copilot CLI
+
+Register the marketplace and install the stable plugin:
+
+```bash
+/plugin marketplace add microsoft/work-iq
+/plugin install workiq@work-iq
+```
+
+From a clone of this repository, `copilot plugin install ./plugins/workiq`
+also works. Restart the CLI session after installing or updating a plugin.
+For a Windows host that rejects local installation paths, see the plugin
+guide's [Windows session-local loading](plugins/workiq/README.md#windows-session-local-loading).
+
+### Claude Code
+
+Register the marketplace with `/plugin marketplace add microsoft/work-iq`, then
+install `workiq@work-iq`.
+
+### Other hosts
+
+`plugins/workiq` includes `.github/plugin/plugin.json`,
+`.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Use the host's
+supported plugin or skill loader and its remote MCP connector. Connecting the
+MCP server alone does not load the skill instructions.
 
 ---
 

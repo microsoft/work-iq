@@ -8,45 +8,46 @@
 
 | Operation | Tool | Path |
 | --- | --- | --- |
-| Teams meetings in a window | `fetch` | `/me/calendarView?startDateTime=...&endDateTime=...&$select=subject,start,end,isOnlineMeeting,onlineMeeting,organizer` (list only `isOnlineMeeting` events with their `onlineMeeting.joinUrl`; mention other events only as excluded) |
-| A meeting by title | `fetch` | `/me/events?$filter=startswith(subject,%27{odataEscapedAndUrlEncodedTitle}%27)&$select=subject,start,end,organizer,onlineMeeting` (or a bounded calendarView); the join link is `onlineMeeting.joinUrl` |
-| Online meeting from a join URL | `fetch` | `/me/onlineMeetings?$filter=JoinWebUrl%20eq%20%27{urlEncodedJoinUrl}%27` (read `subject`, `startDateTime`, `endDateTime` and `participants.organizer`) |
-| Meeting chat | `fetch` | By topic `/me/chats?$filter=topic%20eq%20%27{odataEscapedAndUrlEncodedTitle}%27` (chatType `meeting`) or the online meeting's `chatInfo.threadId`, then `/chats/{chatId}/messages` |
+| Teams meetings in a window | `fetch` | `/me/calendarView?startDateTime=...&endDateTime=...&$select=subject,start,end,location,isOnlineMeeting,onlineMeeting,organizer`; a zone named in the request sets the window ("today in UTC" is UTC midnight through the next UTC midnight, not the mailbox day) |
+| A meeting by title | `fetch` | `/me/events?$filter=startswith(subject,%27{odataEscapedAndUrlEncodedTitle}%27)&$select=subject,start,end,organizer,onlineMeeting` (or a bounded calendarView); the join link is `onlineMeeting.joinUrl`; never `$search` (501) |
+| Online meeting from a join URL | `fetch` | `/me/onlineMeetings?$filter=JoinWebUrl%20eq%20%27{urlEncodedJoinUrl}%27` (read `subject`, `startDateTime`, `endDateTime` and `participants.organizer`); name the organizer via `/users/{organizer.identity.user.id}?$select=displayName` |
+| Meeting chat | `fetch` | By topic `/me/chats?$filter=topic%20eq%20%27{odataEscapedAndUrlEncodedTitle}%27` (chatType `meeting`; never `$search`) or the online meeting's `chatInfo.threadId`, then `/chats/{chatId}/messages` |
 | List transcripts | `fetch` | `/me/onlineMeetings/{meetingId}/transcripts` |
+| List recordings | `fetch` | `/me/onlineMeetings/{meetingId}/recordings` |
 | Download a transcript | `fetch_blob` | `/me/onlineMeetings/{meetingId}/transcripts/{transcriptId}/content` with `format: "text/vtt"` |
 | AI insights | `fetch` | `/copilot/users/{userId}/onlineMeetings/{meetingId}/aiInsights` |
 
-To schedule a Teams meeting, use the [calendar actions route](calendar-actions-work-iq.md)
-with `"isOnlineMeeting":true,"onlineMeetingProvider":"teamsForBusiness"`, the
-attendees, and `start`/`end` in the user's time zone, then report the returned
-`onlineMeeting.joinUrl`.
+Preserve the requested date range and time zone. List `isOnlineMeeting`
+events with their `onlineMeeting.joinUrl`; other events are excluded. Do not
+filter on `isOnlineMeeting`; select it and filter locally.
+
+Schedule through [calendar actions](calendar-actions-work-iq.md) with
+`"isOnlineMeeting":true,"onlineMeetingProvider":"teamsForBusiness"`, attendees and
+`start`/`end` in the user's time zone. Report the returned `onlineMeeting.joinUrl`.
 
 ## Resolving a meeting
 
-When the user names the meeting, use the by-title `/me/events` route above first;
-it returns `onlineMeeting.joinUrl` directly. Use a bounded `/me/calendarView` only
-for date- or time-based requests. Reads need no `get_schema`.
+Use the title/window routes above (no `get_schema`). For time-based requests,
+select one occurrence with `$select=id,subject,start,end,onlineMeeting` before
+reading `body`, `attendees` or `organizer`. If a Teams event has
+`onlineMeeting: null`, read `/me/events/{id}` once (or the by-title route) with
+`$select=subject,onlineMeeting`.
 
-For a time-based request, fetch a bounded `/me/calendarView` with
-`$select=id,subject,start,end,onlineMeeting` and select exactly one occurrence
-before requesting rich fields such as `body`, `attendees` or `organizer`. If it
-returns `onlineMeeting: null` for a Teams meeting, read that event once through
-`/me/events/{id}` (or the by-title route) with `$select=subject,onlineMeeting`.
-
-## Transcripts and AI insights
+## Recordings, transcripts and AI insights
 
 1. Resolve one calendar occurrence.
 2. Resolve the online meeting from its `onlineMeeting.joinUrl`.
-3. List its transcripts with `/me/onlineMeetings/{meetingId}/transcripts` and
-   select the matching one. If you use `getAllTranscripts(...)` instead, call it
-   without `$select` and select locally.
+3. Batch requested transcripts, recordings and AI insights within one provider;
+   resolve the signed-in ID earlier for AI insights. Inspect each result.
+   If transcripts were requested, select the transcript. If using
+   `getAllTranscripts(...)`, call it without `$select` and select locally.
 4. Before the transcript `fetch_blob` call, read
    [binary download](fetch-blob-work-iq.md); then download it as `text/vtt`.
 
-For AI insights, fetch them after step 2. Do not call `retrieve`, `ask`,
-`get_schema`, `getAllTranscripts`, AI insights or meeting chat endpoints before
-one occurrence and one online-meeting ID are resolved. A chat ID is never an
-online-meeting ID. If a required ID cannot be resolved, stop and report the
-missing prerequisite rather than trying other identifiers. On
+JoinWebUrl lookups use returned IDs (no `$select` assumption). Attendee status
+does not guarantee artifact access. No `retrieve`, `ask`, `get_schema` or artifact/
+meeting-chat calls before resolving one occurrence and online-meeting ID.
+Chat IDs are not meeting IDs. Missing identity stops without other identifiers. On
 `GraphAccessToTranscriptsDisabled`, name the transcript policy and stop. If a
 meeting has no transcript or recap, say so rather than inferring its outcome.
+Attendance reports are organizer-only (403); never list invitees as attendees.

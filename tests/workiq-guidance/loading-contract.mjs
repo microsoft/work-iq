@@ -94,7 +94,7 @@ export function loadRoute(directory, id, { read = file => fs.readFileSync(path.j
 export const scenarios = [
   { id: 'semantic-context', owner: () => 'references/retrieve-work-iq.md', limit: 11000 },
   { id: 'calendar-read', owner: () => 'references/calendar-read-work-iq.md', required: ['references/calendar-base-work-iq.md'], limit: 12000 },
-  { id: 'calendar-reminders', owner: () => 'references/calendar-reminders-work-iq.md', required: ['references/calendar-base-work-iq.md', 'references/call-function-work-iq.md'], limit: 17000 },
+  { id: 'calendar-reminders', owner: () => 'references/calendar-reminders-work-iq.md', required: ['references/calendar-base-work-iq.md', 'references/call-function-work-iq.md'], limit: 17500 },
   { id: 'calendar-delta', owner: () => 'references/calendar-delta-work-iq.md', required: ['references/calendar-base-work-iq.md', 'references/call-function-work-iq.md'], limit: 16000 },
   { id: 'mail-read', owner: () => 'references/mail-read-work-iq.md', limit: 11000 },
   { id: 'teams-read', owner: () => 'references/teams-read-work-iq.md', required: ['references/teams-targets-work-iq.md'], limit: 18500 },
@@ -118,7 +118,7 @@ export const scenarios = [
   { id: 'people-actions', owner: () => 'references/people-actions-work-iq.md', required: ['references/people-work-iq.md', 'references/mutation-work-iq.md'], limit: 15000 },
   { id: 'cross-domain-actions', owner: () => 'references/cross-domain-actions-work-iq.md', required: ['references/cross-domain-work-iq.md', 'references/mutation-work-iq.md'], limit: 15000 },
   { id: 'businessapps-actions', packages: ['workiq'], owner: () => 'references/business-applications-actions.md', required: ['references/business-applications.md', 'references/mutation-work-iq.md'], limit: 25000 },
-  { id: 'retrieval-follow-up', owner: () => 'references/retrieve-repair-work-iq.md', required: ['references/retrieve-work-iq.md'], limit: 15000 },
+  { id: 'retrieval-follow-up', owner: () => 'references/retrieve-repair-work-iq.md', required: ['references/retrieve-work-iq.md'], limit: 15500 },
 ];
 
 export function routeText(directory, id) {
@@ -145,7 +145,7 @@ export const operativeRules = [
   { route: 'teams-state', owner: 'references/teams-state-work-iq.md',
     pattern: /"lastMessageReadDateTime"\s*:\s*"\{returnedCreatedDateTime\}"/ },
   { route: 'sharepoint-search', owner: 'references/sharepoint-search-work-iq.md',
-    pattern: /500; do not probe 501[\s\S]*disclose partial coverage/i },
+    pattern: /size maximum is 500\.[\s\S]*disclose partial coverage/i },
   { route: 'retrieval-follow-up', owner: 'references/retrieve-repair-work-iq.md',
     pattern: /Permit at most one targeted Copilot escalation per retrieval objective/i },
 ];

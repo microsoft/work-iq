@@ -45,3 +45,6 @@ Teams chat and channel message edits send only `body`; never include
 | Task completion and due dates | [Tasks](tasks-work-iq.md) |
 | Message edits and presence | [Teams](teams-work-iq.md) |
 | Directory versus personal contacts | [Workflows](workflows-work-iq.md) |
+
+Not used for Copilot Connector records; Connector updates use confirmed
+[do_action](do-action-work-iq.md). See [Connectors](connectors-work-iq.md).

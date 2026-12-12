@@ -1,9 +1,9 @@
 # do_action
 
-Invoke a named WorkIQ action. An action can read, mutate, or create a resource;
-POST and the tool name alone do not establish its effects. Read-only free/busy,
-structured search, and Business Applications discovery do not require mutation
-confirmation just because they use this tool.
+Actions may read, mutate or create. Classify effects, not POST or the tool name.
+Read-only free/busy, structured search and supported Dataverse SQL need no
+mutation confirmation solely for using this tool.
+Business Applications discovery uses `search_paths`, not `do_action`.
 
 ## Parameters
 
@@ -44,6 +44,9 @@ mutations even if they do not send a message.
 | Send, reply/forward, persist reply drafts, mail copy/move/permanent deletion | [Mail](mail-work-iq.md) |
 | Accept/decline, cancellation, forwarding, free/busy | [Calendar](calendar-work-iq.md) |
 | Drive-scoped copy and upload-session creation | [Files](files-work-iq.md) |
+| `/office-agent-mcp/generate_artifact` and `/office-agent-mcp/edit_artifact` | [Office artifacts](office-artifacts-work-iq.md) |
+| `/pages/create_page` and `/pages/edit_page` | [Pages](pages-work-iq.md) |
+| Connector writes | [Connectors](connectors-work-iq.md) |
 | hideForUser, read/unread, literal reactions, presence, replyWithQuote, softDelete, members/add, archive, work location | [Teams](teams-work-iq.md) |
 
 Use [create_entity](create-entity-work-iq.md) for collection creation such as a

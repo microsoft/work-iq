@@ -7,6 +7,10 @@
 
 ## Rename, move, delete, and copy
 
+For SharePoint sources, use [native actions](sharepoint-work-iq.md) first,
+retaining mutation approval and effect verification. The Graph recipes below
+apply to other sources or an explicit Graph contract, not native-failure recovery.
+
 For library columns, use the [library metadata contract](sharepoint-library-metadata.md) rather than
 assuming drive-item fields carry custom columns.
 
@@ -104,5 +108,17 @@ copy, move, rename, or delete; reconcile safely or report outcome unknown.
   `fetch`, or a guessed HTTP upload flow. The current documented WorkIQ surface
   does not expose `upload_blob`; session support does not change that. If the
   user wanted replacement, disclose the remaining byte-transfer limitation and
-  provide an authorized destination `webUrl` for manual upload when useful.
-  Do not recreate an ambiguous session automatically.
+  give the `webUrl` of the exact resolved destination folder (for a channel,
+  its `filesFolder`) for manual upload. Do not create an empty or placeholder
+  file. Do not recreate an ambiguous session automatically.
+
+## Sharing links
+
+For an organization-only view link, make exactly one createLink request:
+`do_action` `/sites/{siteId}/lists/{listId}/items/{listItemId}/createLink` with
+`{"type":"view","scope":"organization"}`, using the item's `sharepointIds` (select
+them in the folder listing; do not look up `/sites/{guid}`). The
+`/drives/{driveId}/items/{itemId}/createLink` route is not in the WorkIQ
+allowlist. Any denial is final: never try another route. Whenever no new
+link is created, give the file's existing `webUrl`, labelled as the existing file
+link, not a new view-only link.

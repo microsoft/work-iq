@@ -11,15 +11,14 @@ After exact resolution, preparation and required confirmation:
 | Operation | Tool | Path and body |
 | --- | --- | --- |
 | Reply to a chat message with a quote | `do_action` | `/chats/{chatId}/messages/replyWithQuote` (see below) |
-| Pin a chat message | `create_entity` | `/chats/{chatId}/pinnedMessages` with `{"message@odata.bind":"https://graph.microsoft.com/v1.0/chats/{chatId}/messages/{messageId}"}` |
+| Pin a chat message | `create_entity` | `/chats/{chatId}/pinnedMessages` with `{"message@odata.bind":"https://graph.microsoft.com/v1.0/chats/{chatId}/messages/{messageId}"}`; to check it is not already pinned, read exactly `/chats/{chatId}/pinnedMessages?$expand=message` (no `$top` or `$select`), batched with the message read |
 | Unpin a chat message | `delete_entity` | `/chats/{chatId}/pinnedMessages/{pinnedMessageId}` |
 | Remove a chat message | `do_action` | `/users/{senderUserId}/chats/{chatId}/messages/{messageId}/softDelete` with `{}` |
 | Remove a channel message or reply | `do_action` | `/teams/{teamId}/channels/{channelId}/messages/{messageId}/softDelete` with `{}` (for a reply, insert `/replies/{replyId}` before `/softDelete`) |
 | Create a group chat | `create_entity` | `/chats` (see below) |
 | Rename a chat | `update_entity` | `/chats/{chatId}` with only `{"topic":"{newTopic}"}`; find the chat by topic first |
 
-Never use `delete_entity` for chat or channel messages; discovery metadata may
-advertise DELETE paths that the deployed runtime rejects. To remove "my message",
+Never use `delete_entity` for chat or channel messages. To remove "my message",
 confirm the sender by matching `from.user.id` to the signed-in user's ID. After a
 capability or access denial, do not retry encoded ID variants or alternate
 delete paths.

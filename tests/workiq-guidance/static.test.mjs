@@ -26,8 +26,8 @@ test('parsed frontmatter and description limit', () =>
   check(frontmatterProblems(read('SKILL.md'), 'workiq')));
 test('description routes M365 work to WorkIQ and reserves ask for delegation', () => {
   const { description } = parseMarkdown(read('SKILL.md')).frontmatter;
-  assert.match(description, /^Use WorkIQ for M365\b/);
-  assert.match(description, /Copilot\/named-agent answers use ask/);
+  assert.match(description, /^Microsoft 365 WorkIQ:/);
+  assert.match(description, /Copilot\/named-agent: ask\./);
 });
 test('canonical domains and mechanics are reachable through modular guidance', () =>
   check(discoverabilityProblems(directory)));
@@ -43,10 +43,10 @@ for (const file of [...markdownFiles(directory), path.join(root, 'plugins', 'wor
 test('entrypoint stays small and requires domain, leaf and prerequisites before each call', () => {
   const entry = read('SKILL.md');
   assert.ok(Buffer.byteLength(entry) <= entryByteLimit);
-  assert.match(entry, /Per call, read the domain index, leaf and `Required before use` links/);
+  assert.match(entry, /Read index\/leaf\/`Required before use` per call/);
   assert.match(entry, /Before status summaries, read/);
-  assert.match(entry, /Before retry\/reconciliation, read/);
-  assert.match(entry, /Missing required text stops; reuse only current verbatim text/);
+  assert.match(entry, /before retry\/reconciliation, \[recovery\]/);
+  assert.match(entry, /Missing required text stops; reuse current verbatim text only/);
 });
 for (const scenario of scenarios) {
   test(`${scenario.id}: route loads the owner and mandatory prerequisites within budget`, () => {
@@ -85,7 +85,7 @@ function checkMetadata(registries, manifests) {
   assert.ok(registries[0].plugins.every(plugin => plugin.name !== 'workiq-preview'));
   const canonical = registries[0].plugins.find(plugin => plugin.name === 'workiq');
   assert.ok(canonical, 'Missing stable marketplace entry');
-  assert.equal(canonical.version, '3.0.0');
+  assert.equal(canonical.version, '3.7.3');
   assert.equal(canonical.source, './plugins/workiq');
   for (const [host, manifest] of Object.entries(manifests)) {
     for (const field of ['name', 'version']) {
@@ -100,14 +100,14 @@ function checkMetadata(registries, manifests) {
     assert.equal(manifest.skills, './skills/');
   }
 }
-test('marketplaces share stable 3.0 metadata while the Claude manifest may use a listing tagline', () => {
+test('marketplaces share stable 3.7 metadata while the Claude manifest may use a listing tagline', () => {
   const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
   checkMetadata(['marketplace.json', '.claude-plugin/marketplace.json'].map(json),
     Object.fromEntries(['.github/plugin', '.claude-plugin', '.codex-plugin']
       .map(host => [host, json(`plugins/workiq/${host}/plugin.json`)])));
 });
 test('metadata contract permits Claude listing copy but rejects mismatches and retired preview registration', () => {
-  const entry = { name: 'workiq', version: '3.0.0', source: './plugins/workiq', description: 'Synthetic' };
+  const entry = { name: 'workiq', version: '3.7.3', source: './plugins/workiq', description: 'Synthetic' };
   const registries = Array.from({ length: 2 }, () => ({ plugins: [structuredClone(entry)] }));
   const manifests = Object.fromEntries(['.github/plugin', '.claude-plugin', '.codex-plugin']
     .map(host => [host, { ...entry, skills: './skills/' }]));
@@ -125,31 +125,31 @@ test('metadata contract permits Claude listing copy but rejects mismatches and r
   manifests['.github/plugin'].description = entry.description;
   manifests['.github/plugin'].version = '2.0.2';
   assert.throws(() => checkMetadata(registries, manifests), /version differs/);
-  manifests['.github/plugin'].version = '3.0.0';
+  manifests['.github/plugin'].version = '3.7.3';
   for (const registry of registries) registry.plugins.push({ name: 'workiq-preview' });
   assert.throws(() => checkMetadata(registries, manifests));
 });
-test('plugin description retains workload and action discovery', () => {
+test('plugin and skill descriptions retain workload and action discovery', () => {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'marketplace.json'), 'utf8'));
   const description = registry.plugins.find(plugin => plugin.name === 'workiq').description;
-  for (const term of ['mail', 'calendar', 'Teams', 'files', 'SharePoint', 'people', 'Planner',
-    'Business Applications', 'retrieve', 'summarize', 'ask', 'reads', 'operations', 'confirmation', 'mutations']) {
-    assert.match(description, new RegExp(`\\b${term}s?\\b`, 'i'), `Missing capability: ${term}`);
+  for (const term of ['Microsoft 365', 'Copilot Connectors', 'SharePoint', 'retrieve', 'ask', 'operations', 'confirmed']) {
+    assert.match(description, new RegExp(`\\b${term}\\b`, 'i'), `Missing capability: ${term}`);
+  }
+  const skill = parseMarkdown(read('SKILL.md')).frontmatter.description;
+  for (const term of ['mail', 'calendar', 'Teams', 'files', 'SharePoint', 'people', 'Planner', 'business apps', 'Copilot Connectors']) {
+    assert.match(skill, new RegExp(`\\b${term}\\b`, 'i'), `Missing skill capability: ${term}`);
   }
 });
 test('Business Applications uses its actual discovery action, with read-only classification and denial stops', () => {
   const business = read('references/business-applications.md');
-  assert.match(business, /read-only discovery\s+action `do_action` `\/businessapps\/me`/);
-  assert.match(business, /"actionUrl":"\/businessapps\/me","jsonBody":\{"query":/);
-  assert.match(business, /explicit environment listing, use `fetch`\s+`\/businessapps\/environments\/`/);
-  assert.match(business, /search_paths` is another\s+discovery option, not a fallback after denial/);
-  assert.match(business, /Take every environment, app, table, record, skill, API and operation identifier\s+from returned paths/);
-  assert.match(business, /Explicit access, privilege or policy denial stops/);
-  assert.match(business, /Environment SQL queries use do_action, not call_function/);
+  assert.match(business, /one focused\s+read-only `search_paths` call/);
+  assert.match(business, /List Dataverse environments or resolve a named environment \| fetch `\/businessapps\/environments\/`/);
+  assert.match(business, /never use inventory\s+as recovery from an access or policy denial/);
+  assert.match(business, /never guess an\s+environment, app, table, record, skill, API or operation name/);
+  assert.match(business, /Dataverse SQL queries use do_action, not call_function/);
   const actions = read('references/business-applications-actions.md');
-  assert.match(actions, /execute-work` only for an\s+explicitly delegated open-ended goal whose environment exposes that path/);
-  assert.match(actions, /reuse the returned sessionId\s+for continuation/);
-  assert.match(actions, /Delegating a goal does not authorize unapproved writes/);
+  assert.match(actions, /do not\s+substitute a similar\s+capability, invent a result, or delegate an open-ended goal as a workaround/);
+  assert.match(actions, /Missing privilege, access or policy denial is terminal/);
   assert.match(actions, /Never replay an\s+ambiguous write/);
 });
 test('search_paths preserves the current query schema and scoped inventory', () => {

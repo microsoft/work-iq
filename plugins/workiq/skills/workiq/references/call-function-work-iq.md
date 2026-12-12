@@ -1,20 +1,25 @@
 # call_function
 
-Invoke a documented, side-effect-free GET function. Function names need not
-contain parentheses: supported delta paths also belong here. Operations with
-a request body, such as `getSchedule`, use [do_action](do-action-work-iq.md);
-classify their effects separately rather than assuming every action is a write.
+Invoke advertised functions, including Graph GET delta. Provider functions can
+need `jsonBody`; `getSchedule` uses [do_action](do-action-work-iq.md).
+Classify effects independently of the wrapper.
 
 ## Parameters and routing
 
 | Parameter | Contract |
 |---|---|
 | `functionUrl` | Required server-relative path, starting with `/`, without scheme, authority, or API-version prefix; include supported inline parameters and query |
+| `jsonBody` | Structured provider input when advertised; use the exact function schema |
 
-No `jsonBody` is needed for these GET functions. Resolve the exact tool and
-schema from the connected catalog. For an unknown function use
+No `jsonBody` for Graph GET functions.
+Provider functions may accept `jsonBody` only when the connected catalog advertises it
+and the exact function's request schema supports those parameters; otherwise do not send a body.
+
+Resolve the exact tool/schema from the connected catalog. For an unknown function use
 [get_schema](get-schema-work-iq.md) with its supported read operation; do not
 probe alternative tool names or infer support from Graph documentation.
+`operationType: "function"` needs catalog support. SharePoint uses
+[native operations](sharepoint-work-iq.md); body presence never selects a wrapper.
 
 | Intent | Canonical owner |
 |---|---|
@@ -22,13 +27,13 @@ probe alternative tool names or infer support from Graph documentation.
 | Explicit structured synchronization/change tracking | Delta contract below and domain owners |
 | Ordinary calendar window or exact entity/collection | [fetch](fetch-work-iq.md), not delta |
 | Open-ended "what's new?" or project catch-up | Caller-owned [retrieval](retrieve-work-iq.md), not keyword-triggered delta |
+| Connectors | [Guide](connectors-work-iq.md) |
 
 ## Explicit delta and checkpoints
 
-**Intent/prerequisites:** use delta only for an explicit structured delta/change
-tracking request. Resolve the collection, authorized scope, and any required
-calendar window. Establish whether a compatible saved checkpoint exists.
-These paths are inherited guidance examples, not newly live-validated contracts:
+**Prerequisites:** explicit structured change tracking; resolve collection/scope,
+required calendar window and any compatible saved checkpoint.
+Inherited, not newly live-validated examples:
 
 - [Mail](mail-work-iq.md): `/me/mailFolders/{folderId}/messages/delta`.
 - [Calendar](calendar-work-iq.md): `/me/calendarView/delta` with its required

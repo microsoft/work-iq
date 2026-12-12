@@ -10,6 +10,7 @@ must not become a personal contact ID or an authoritative mutation target.
 |---|---|---|
 | Signed-in profile | `fetch` `/me` (or supported needed `$select` fields) | Use the authenticated profile, not local identity |
 | Resolve an exact directory person | Use the [exact lookup contract](#exact-directory-person-lookup) | Match authoritative email/UPN or complete name; disambiguate duplicates before acting |
+| Where a person is working today, or their presence | Resolve the person, then `fetch` `/users/{id}/presence` with no query string | Answer from returned `workLocation`; `$select` on presence returns 400 |
 | Manager, reports or hierarchy aggregates | Use the [relationship and scope contract](#directory-relationships-and-hierarchy-scope) for the resolved subject | Distinguish the subject's reports, manager and peers; disclose incomplete coverage |
 | Personal contact read | `fetch` `/me/contacts` with supported exact-name filtering | Resolve from this store; do not substitute `/users` after denial |
 | Personal contact create/update/delete | Resolve contact/intent, inspect unfamiliar create/update schema, prepare, obtain required confirmation, then use the matching entity tool on `/me/contacts` or `/me/contacts/{contactId}` | If absent, report not found; creating a new contact is a separate action, never an implicit fix |
@@ -35,6 +36,14 @@ supported paging or focused identity details to disambiguate, or ask for selecti
 Retain returned IDs verbatim with supported transport. Personal-contact and
 conversation-member IDs are not directory-user IDs.
 
+## Directory query limits
+
+| Path | Supported approach | Do not send |
+| --- | --- | --- |
+| `/users/{id-or-UPN}` | `$select` only | Collection options (`$top`, `$filter`, `$search`) |
+| `/users` | Exact `displayName eq` `$filter` with `$select` and `$top` (as above) | Fuzzy or partial filters by analogy |
+| `/users/{id}/teamwork/associatedTeams`, `/users/{id}/teamwork/installedApps` | Follow [Teams query limits](teams-query-limits-work-iq.md) | `$top`; any query string on `associatedTeams` |
+
 ## Directory relationships and hierarchy scope
 
 Resolve the requested person and relationship first; `/me` is only the signed-in
@@ -42,6 +51,9 @@ user. Reuse an authoritative directory ID, or use the exact lookup above.
 For that person's manager, use `fetch` `/users/{personId}/manager`
 (`/me/manager` for the signed-in user). For their immediate reports, use
 `fetch` `/users/{personId}/directReports`, not their manager's reports.
+These relationship reads are documented: call them directly, with no
+`search_paths` or `get_schema` first. For same-manager peers ("who's on X's
+team"), read X's manager, then that manager's `/directReports`, excluding X.
 
 Validate identity and relationship separately. A missing user lookup does not
 prove a missing manager; a resolved user with a missing manager relationship
