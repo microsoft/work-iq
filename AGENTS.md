@@ -164,7 +164,7 @@ publication PR must stay draft until the merge and source recheck. Keep public
 marketplace identity `work-iq`; preserve unrelated plugin entries and workflows.
 Never copy internal registries or preview into this repository.
 
-ATK skill sync is no longer scheduled or manually triggered through GitHub Actions.
+The ATK skill sync workflow and standalone script are retired. The `teams-app-developer` skill remains in the marketplace.
 
 > **Important:** When making changes to this repository — adding new plugins or modifying workflows — update this AGENTS.md file to reflect those changes. This file serves as the primary context document for AI agents working in this repo. Keep it accurate and current. Specifically:
 >
